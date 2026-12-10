@@ -1,0 +1,114 @@
+#compdef gpu-revamped
+
+_gpu_revamped() {
+  local -a commands
+  commands=(
+    'apply:bind the key and fill the status placeholders'
+    'list:print every command apply would send'
+    'status:print one placeholder'
+    'refresh:read the GPU now'
+    'card:print every figure as a table'
+    'popup:open a GPU monitor in a tmux popup'
+    'daemon:publish the placeholders on every tick'
+    'doctor:check this machine'
+    'version:print the version'
+    'help:print the help page'
+  )
+
+  _arguments \
+    '--json[list prints one JSON object]' \
+    '--theme[colours of the terminal interface]:theme:(kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono)' \
+    '--popup-key[key of the monitor popup]:value:' \
+    '--popup-width[width of the popup]:value:' \
+    '--popup-height[height of the popup]:value:' \
+    '--popup-command[what the popup runs]:value:' \
+    '--interval[seconds a reading stays fresh]:value:' \
+    '--detail-interval[seconds the details stay fresh]:value:' \
+    '--history-size[samples kept for the graph]:value:' \
+    '--render[jobs or options]:value:(jobs options)' \
+    '--medium-thresh[percent that starts the medium load tier]:value:' \
+    '--high-thresh[percent that starts the high load tier]:value:' \
+    '--temp-medium-thresh[degrees that start the medium temperature tier]:value:' \
+    '--temp-high-thresh[degrees that start the high temperature tier]:value:' \
+    '--gram-medium-thresh[percent that starts the medium memory tier]:value:' \
+    '--gram-high-thresh[percent that starts the high memory tier]:value:' \
+    '--low-icon[icon of the low load tier]:value:' \
+    '--medium-icon[icon of the medium load tier]:value:' \
+    '--high-icon[icon of the high load tier]:value:' \
+    '--temp-low-icon[icon of the low temperature tier]:value:' \
+    '--temp-medium-icon[icon of the medium temperature tier]:value:' \
+    '--temp-high-icon[icon of the high temperature tier]:value:' \
+    '--gram-low-icon[icon of the low memory tier]:value:' \
+    '--gram-medium-icon[icon of the medium memory tier]:value:' \
+    '--gram-high-icon[icon of the high memory tier]:value:' \
+    '--low-fg-color[foreground style of the low load tier]:value:' \
+    '--medium-fg-color[foreground style of the medium load tier]:value:' \
+    '--high-fg-color[foreground style of the high load tier]:value:' \
+    '--low-bg-color[background style of the low load tier]:value:' \
+    '--medium-bg-color[background style of the medium load tier]:value:' \
+    '--high-bg-color[background style of the high load tier]:value:' \
+    '--temp-low-fg-color[foreground style of the low temperature tier]:value:' \
+    '--temp-medium-fg-color[foreground style of the medium temperature tier]:value:' \
+    '--temp-high-fg-color[foreground style of the high temperature tier]:value:' \
+    '--temp-low-bg-color[background style of the low temperature tier]:value:' \
+    '--temp-medium-bg-color[background style of the medium temperature tier]:value:' \
+    '--temp-high-bg-color[background style of the high temperature tier]:value:' \
+    '--gram-low-fg-color[foreground style of the low memory tier]:value:' \
+    '--gram-medium-fg-color[foreground style of the medium memory tier]:value:' \
+    '--gram-high-fg-color[foreground style of the high memory tier]:value:' \
+    '--gram-low-bg-color[background style of the low memory tier]:value:' \
+    '--gram-medium-bg-color[background style of the medium memory tier]:value:' \
+    '--gram-high-bg-color[background style of the high memory tier]:value:' \
+    '--temp-unit[C or F]:value:(C F)' \
+    '--percentage-format[printf format of the load percent]:value:' \
+    '--temp-format[printf format of the temperature]:value:' \
+    '--freq-format[printf format of the clock]:value:' \
+    '--power-format[printf format of the power draw]:value:' \
+    '--power-pct-format[printf format of the power as a share of its limit]:value:' \
+    '--fan-format[printf format of the fan speed]:value:' \
+    '--enc-format[printf format of the encoder load]:value:' \
+    '--dec-format[printf format of the decoder load]:value:' \
+    '--throttle-format[printf format of the throttle reason]:value:' \
+    '--pstate-format[printf format of the performance state]:value:' \
+    '--top-process-format[printf format of the top process]:value:' \
+    '--gram-format[printf format of the memory percent]:value:' \
+    '--gram-abs-format[printf format of the memory in use]:value:' \
+    '--icons[ascii or nerd]:value:(ascii nerd)' \
+    '--fixed-width[pad every figure to its natural width]:value:(on off)' \
+    '--percentage-label[label before the load percent]:value:' \
+    '--temp-label[label before the temperature]:value:' \
+    '--freq-label[label before the clock]:value:' \
+    '--graph-label[label before the graph]:value:' \
+    '--power-label[label before the power draw]:value:' \
+    '--power-pct-label[label before the power as a share of its limit]:value:' \
+    '--fan-label[label before the fan speed]:value:' \
+    '--enc-label[label before the encoder load]:value:' \
+    '--dec-label[label before the decoder load]:value:' \
+    '--throttle-label[label before the throttle reason]:value:' \
+    '--pstate-label[label before the performance state]:value:' \
+    '--top-process-label[label before the top process]:value:' \
+    '--gram-percentage-label[label before the memory percent]:value:' \
+    '--gram-used-label[label before the memory in use]:value:' \
+    '--percentage-width[width of the load percent]:value:' \
+    '--temp-width[width of the temperature]:value:' \
+    '--freq-width[width of the clock]:value:' \
+    '--graph-width[width of the graph]:value:' \
+    '--power-width[width of the power draw]:value:' \
+    '--power-pct-width[width of the power as a share of its limit]:value:' \
+    '--fan-width[width of the fan speed]:value:' \
+    '--enc-width[width of the encoder load]:value:' \
+    '--dec-width[width of the decoder load]:value:' \
+    '--throttle-width[width of the throttle reason]:value:' \
+    '--pstate-width[width of the performance state]:value:' \
+    '--top-process-width[width of the top process]:value:' \
+    '--gram-percentage-width[width of the memory percent]:value:' \
+    '--gram-used-width[width of the memory in use]:value:' \
+    '1:command:->command' \
+    '2:name:(gpu_percentage gpu_icon gpu_fg_color gpu_bg_color gpu_graph gpu_temp gpu_temp_icon gpu_temp_fg_color gpu_temp_bg_color gpu_freq gpu_power gpu_power_pct gpu_fan gpu_enc gpu_dec gpu_throttle gpu_pstate gpu_top_process gram_percentage gram_icon gram_fg_color gram_bg_color gram_used)'
+
+  if [[ "${state}" == command ]]; then
+    _describe 'command' commands
+  fi
+}
+
+_gpu_revamped "$@"

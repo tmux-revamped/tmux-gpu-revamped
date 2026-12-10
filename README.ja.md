@@ -4,84 +4,70 @@
 
 <strong>NVIDIA、AMD、Intel、Apple の GPU の負荷、温度、クロック、電力、メモリを tmux のステータスバーに表示します。</strong>
 
-[English](README.md) | 日本語 | [简体中文](README.zh-Hans.md) | [繁體中文（香港）](README.zh-HK.md)
+[English](README.md) &nbsp;|&nbsp; 日本語 &nbsp;|&nbsp; [简体中文](README.zh-Hans.md) &nbsp;|&nbsp; [繁體中文（香港）](README.zh-HK.md)
 
-[![family](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-gpu-revamped/family.yml?branch=main&style=flat-square&label=family)](https://github.com/tmux-revamped/tmux-gpu-revamped/actions/workflows/family.yml)
-[![tests](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-gpu-revamped/tests.yml?branch=main&style=flat-square&label=tests)](https://github.com/tmux-revamped/tmux-gpu-revamped/actions/workflows/tests.yml)
+[![ci](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-gpu-revamped/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/tmux-revamped/tmux-gpu-revamped/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/tmux-revamped/tmux-gpu-revamped?style=flat-square&label=release)](https://github.com/tmux-revamped/tmux-gpu-revamped/releases/latest)
 [![openssf scorecard](https://img.shields.io/ossf-scorecard/github.com/tmux-revamped/tmux-gpu-revamped?style=flat-square&label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/tmux-revamped/tmux-gpu-revamped)
 [![license](https://img.shields.io/github/license/tmux-revamped/tmux-gpu-revamped?style=flat-square&label=license)](LICENSE)
 
 <p align="center">
-  <a href="#できること">できること</a> |
-  <a href="#動作要件">動作要件</a> |
-  <a href="#インストール">インストール</a> |
-  <a href="#使い方">使い方</a> |
-  <a href="#設定">設定</a> |
-  <a href="#キーバインド">キーバインド</a> |
-  <a href="#仕組み">仕組み</a> |
-  <a href="#開発">開発</a>
+  <a href="#クイックスタート"><strong>クイックスタート</strong></a> &nbsp;|&nbsp;
+  <a href="#使い方">使い方</a> &nbsp;|&nbsp;
+  <a href="#仕組み">仕組み</a> &nbsp;|&nbsp;
+  <a href="#画面">画面</a>
 </p>
 
 </div>
 
-**23** 個のステータスプレースホルダーを、Linux の **3** 種類と macOS の **4** 種類の取得元から埋めます。値はすべて tmux オプションにキャッシュされ、一時ファイルは使いません。
+<p align="center">
+  <img src="screens/hero.gif" alt="段階ごとの色で負荷と温度を表示し、モニターのポップアップを開き、Nerd Font のラベル、グラフ、options 描画モードに切り替える gpu-revamped" width="800">
+</p>
+
+```console
+$ gpu-revamped refresh
+Refreshed. The GPU is 10% busy.
+$ gpu-revamped status gpu_percentage
+10%
+```
+
+プレースホルダー **23** 個、描画モード **2** つ、macOS と Linux、tmux **3.2** 以降。
 
 ---
 
-## できること
+## クイックスタート
 
-`#{gpu_percentage}` や `#{gpu_temp}` などのプレースホルダーを `status-left` または `status-right` に書くと、プラグインがそれぞれを GPU の読み取り値に置き換えます。ホストに取得元がない指標は空で表示され、エラーは出しません。
+### 前提条件
 
-| プレースホルダー | 出力 |
-|:------------|:-------|
-| `#{gpu_percentage}` | GPU 負荷。例：`45%` |
-| `#{gpu_icon}` | 負荷の段階を示すアイコン |
-| `#{gpu_fg_color}`, `#{gpu_bg_color}` | 負荷の段階に対応するスタイル |
-| `#{gpu_graph}` | 負荷履歴のスパークライン。例：`▁▃▅█` |
-| `#{gpu_temp}` | 整数の度数で表した GPU 温度。例：`60°C` |
-| `#{gpu_temp_icon}` | 温度の段階を示すアイコン |
-| `#{gpu_temp_fg_color}`, `#{gpu_temp_bg_color}` | 温度の段階に対応するスタイル |
-| `#{gpu_freq}` | GPU クロック。例：`1398MHz` |
-| `#{gpu_power}` | ワット単位の消費電力。例：`120W` |
-| `#{gpu_power_pct}` | 電力上限に対する消費電力の割合 |
-| `#{gpu_fan}` | ファン速度の割合 |
-| `#{gpu_enc}`, `#{gpu_dec}` | ビデオエンコーダーとデコーダーの使用率 |
-| `#{gpu_throttle}` | 有効なスロットル理由：`thermal`、`power`、`hw`、`idle`、`active` |
-| `#{gpu_pstate}` | パフォーマンスステート。例：`P0` |
-| `#{gpu_top_process}` | GPU メモリを最も多く使っている計算プロセス |
-| `#{gram_percentage}` | GPU メモリの使用率。例：`25%` |
-| `#{gram_icon}` | メモリの段階を示すアイコン |
-| `#{gram_fg_color}`, `#{gram_bg_color}` | メモリの段階に対応するスタイル |
-| `#{gram_used}` | 使用量と総量。例：`18G / 24G` |
+| ツール | バージョン | 用途 |
+|:--------|:--------|:--------|
+| tmux | 3.2 以降 | ファミリー共通の最低バージョン。ポップアップにも必要です |
+| nvidia-smi | 任意 | Linux の NVIDIA GPU のすべての値 |
+| rocm-smi | 任意 | Linux の AMD GPU の負荷、温度、クロック、メモリ、電力、ファン |
+| nvtop, btop | 任意 | ポップアップが開くモニター。なければ `top` を実行します |
+| gum | 任意 | `gpu-revamped` のメニュー、表、色。なければ、どのコマンドもプレーンテキストで出力します |
 
-取得元は表の順に試され、最初に値を返したものが使われます。
+Linux と macOS で、BSD、GNU、uutils、BusyBox のツールとともに動きます。各値は OS やベンダーが提供するものから得ます。
 
-| 指標 | Linux | macOS |
-|:-------|:------|:------|
-| 負荷 | `nvidia-smi`、次に `/sys/class/drm/card*/device/gpu_busy_percent`、次に `rocm-smi` | `ioreg` の IOAccelerator 使用率 |
-| 温度 | `nvidia-smi`、次に DRM hwmon の `temp1_input`、次に `rocm-smi` | Apple Silicon では最初に `macmon`、次に `osx-cpu-temp -g`、次に `istats` |
-| クロック | `nvidia-smi`、次に `gt_cur_freq_mhz`、次に `rocm-smi --showclocks` | Apple チップまたは Intel Mac の GPU モデルをキーにした表の公称クロックで、実測値ではありません |
-| メモリ | `nvidia-smi`、次に `mem_info_vram_used` と `mem_info_vram_total`、次に `rocm-smi` | `ioreg` の使用中システムメモリと RAM 総量の比 |
-| 電力 | `nvidia-smi`、次に `rocm-smi` | なし |
-| 電力割合、エンコーダー、デコーダー、スロットル、P ステート、トッププロセス | `nvidia-smi` のみ | なし |
-| ファン | `nvidia-smi`、次に `rocm-smi` | なし |
+| 値 | Linux | macOS Intel | macOS Apple Silicon |
+|:--------|:--------|:--------|:--------|
+| 負荷 | `nvidia-smi`、`gpu_busy_percent`、`rocm-smi -u` の順 | `ioreg` | `ioreg` |
+| 温度 | `nvidia-smi`、`hwmon/temp1_input`、`rocm-smi -t` の順 | `osx-cpu-temp`、`istats` の順 | `macmon`、`osx-cpu-temp`、`istats` の順 |
+| クロック | `nvidia-smi`、`gt_cur_freq_mhz`、`rocm-smi --showclocks` の順 | `system_profiler` のモデルごとの表 | `sysctl` のチップ世代ごとの表 |
+| メモリ | `nvidia-smi`、`mem_info_vram_*`、`rocm-smi --showmeminfo` の順 | `ioreg` と `sysctl hw.memsize` | `ioreg` と `sysctl hw.memsize` |
+| 電力 | `nvidia-smi`、`rocm-smi -P` の順 | なし | なし |
+| ファン | `nvidia-smi`、`rocm-smi -f` の順 | なし | なし |
+| エンコーダー、デコーダー、スロットリングの理由、パフォーマンスステート、トッププロセス | `nvidia-smi` | なし | なし |
 
-`src/gpu.sh doctor` を実行すると、ホストにあるツールとパスが表示されます。
+| プラットフォーム | 温度のヘルパー |
+|:--------|:--------|
+| macOS Apple Silicon | `brew install macmon`。sudo なしでセンサーを読みます |
+| macOS Intel | `brew install osx-cpu-temp`、または `gem install iStats` |
+| Linux | 不要。`nvidia-smi`、drm のファイル、`rocm-smi` がまかないます |
 
-## 動作要件
+取得元がなければ、そのプレースホルダーは空になり、`gpu-revamped doctor` がそれを表示します。`osx-cpu-temp` と `istats` は Apple Silicon で `0.0` を返し、これは値なしとして扱います。
 
-| 要件 | バージョンまたは補足 |
-|:------------|:----------------|
-| tmux | `display-popup` のため 3.2 以降 |
-| bash | macOS の `/bin/bash` で動くよう 3.2 以降 |
-| GPU の取得元、任意 | Linux では `nvidia-smi`、`rocm-smi`、または `/sys/class/drm` のファイル、macOS では `ioreg` |
-| macOS の温度、任意 | Apple Silicon では `brew install macmon`、Intel では `brew install osx-cpu-temp`。`istats` も使えます |
-| ポップアップのモニター、任意 | `nvtop`、`btop`、またはベンダーの smi と `watch`。`top` がフォールバックです |
-
-CI は Linux の x86_64 と arm64 で GNU coreutils と uutils coreutils を使い、macOS の Apple Silicon と Intel でシステムの BSD ツール、GNU coreutils、uutils coreutils を使ってテストを実行します。
-
-## インストール
+### インストール
 
 [TPM](https://github.com/tmux-plugins/tpm) を使う場合は、`~/.tmux.conf` にプラグインを追加して `prefix + I` を押します。
 
@@ -89,9 +75,9 @@ CI は Linux の x86_64 と arm64 で GNU coreutils と uutils coreutils を使�
 set -g @plugin 'tmux-revamped/tmux-gpu-revamped'
 ```
 
-TPM を使わない場合は、リポジトリをクローンし、`~/.tmux.conf` からエントリポイントを実行します。
+手動でインストールする場合は、リポジトリをクローンし、`~/.tmux.conf` からエントリポイントを実行します。
 
-```sh
+```bash
 git clone https://github.com/tmux-revamped/tmux-gpu-revamped ~/.tmux/plugins/tmux-gpu-revamped
 ```
 
@@ -99,237 +85,353 @@ git clone https://github.com/tmux-revamped/tmux-gpu-revamped ~/.tmux/plugins/tmu
 run-shell ~/.tmux/plugins/tmux-gpu-revamped/gpu-revamped.tmux
 ```
 
-エントリポイントはステータスラインにあるプレースホルダーを書き換えるため、ステータスラインはプラグインの読み込み前に設定してください。
+`status-left` または `status-right` はプラグインを読み込む前に設定してください。プラグインは読み込み時に 1 回だけ、そこにあるプレースホルダーを置き換えます。
+
+クローンで `make install` を実行すると、`gpu-revamped` が `~/.local/bin` に、manページと補完が `~/.local/share` の下に入ります。
+
+### 確認
+
+```bash
+~/.tmux/plugins/tmux-gpu-revamped/bin/gpu-revamped doctor
+```
+
 
 ## 使い方
+
+このプラグインは、GPU の負荷を、温度、クロック、電力、ファン、エンコーダーとデコーダーの負荷、スロットリングの理由、パフォーマンスステート、メモリを最も使っているプロセス、最近の負荷のグラフ、使用中のメモリとともに表示します。ステータスラインは tmux がすでに持っている値を表示し、バックグラウンドの計測がそれを更新するため、ステータスの更新が GPU のツールを待つことはありません。
+
+| プレースホルダー | 出力 |
+|:--------|:--------|
+| `#{gpu_percentage}` | GPU の負荷。例 `42%` |
+| `#{gpu_icon}` | 負荷の段階のアイコン |
+| `#{gpu_fg_color}` | 負荷の段階の前景スタイル |
+| `#{gpu_bg_color}` | 負荷の段階の背景スタイル |
+| `#{gpu_graph}` | 最近の負荷のスパークライン。例 `▁▂▄▆█` |
+| `#{gpu_temp}` | 温度を整数の度で。例 `62°C` |
+| `#{gpu_temp_icon}` | 温度の段階のアイコン |
+| `#{gpu_temp_fg_color}` | 温度の段階の前景スタイル |
+| `#{gpu_temp_bg_color}` | 温度の段階の背景スタイル |
+| `#{gpu_freq}` | クロックをメガヘルツで。例 `1398MHz` |
+| `#{gpu_power}` | 消費電力をワットで。例 `120W`。Linux のみ |
+| `#{gpu_power_pct}` | 消費電力の上限に対する割合。例 `48%`。Linux の NVIDIA のみ |
+| `#{gpu_fan}` | ファン速度。例 `33%`。Linux のみ |
+| `#{gpu_enc}` | エンコーダーの負荷。例 `12%`。Linux の NVIDIA のみ |
+| `#{gpu_dec}` | デコーダーの負荷。例 `7%`。Linux の NVIDIA のみ |
+| `#{gpu_throttle}` | クロックが抑えられている理由。`thermal`、`power`、`hw`、`idle`、`active` のいずれか。Linux の NVIDIA のみ |
+| `#{gpu_pstate}` | パフォーマンスステート。例 `P2`。Linux の NVIDIA のみ |
+| `#{gpu_top_process}` | GPU メモリを最も使っているプロセス。例 `python`。Linux の NVIDIA のみ |
+| `#{gram_percentage}` | 使用中のメモリ。例 `25%` |
+| `#{gram_icon}` | メモリの段階のアイコン |
+| `#{gram_fg_color}` | メモリの段階の前景スタイル |
+| `#{gram_bg_color}` | メモリの段階の背景スタイル |
+| `#{gram_used}` | 使用中のメモリと合計。例 `2.0G / 8.0G` |
+
+プレースホルダーをステータスラインに置きます。
 
 ```tmux
 set -g @gpu_revamped_low_fg_color '#[fg=green]'
 set -g @gpu_revamped_medium_fg_color '#[fg=yellow]'
 set -g @gpu_revamped_high_fg_color '#[fg=red]'
 
-set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gpu_temp} #{gram_percentage} '
+set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gpu_temp} #{gram_used} '
 ```
 
-これは [`examples/status-right.tmux.conf`](examples/status-right.tmux.conf) の内容です。`prefix + M-g` で詳細ポップアップが開き、`nvtop`、`watch -n 1 rocm-smi`、`watch -n 1 nvidia-smi`、`btop`、`top` のうち最初に見つかったものを実行します。
+オプションをいくつか足した同じ例は [examples/status-right.tmux.conf](examples/status-right.tmux.conf) にあります。
 
-### ラベルと固定幅
+### ラベルと幅
 
-`@gpu_revamped_<metric>_label` は、値が空でないときだけ値の前にアイコンや語を表示します。metric はプレースホルダー名から `gpu_` を除いたもので、`@gpu_revamped_percentage_label` や `@gpu_revamped_gram_used_label` のようになります。`@gpu_revamped_icons` を `nerd` にすると、値を出すすべてのプレースホルダーに Nerd Font のラベルが付きます。指標ごとのラベルはこのセットより優先され、`''` を設定するとその指標のラベルを消せます。既定値の `ascii` はラベルを付けません。
+どの値にもラベルと幅を付けられます。`@gpu_revamped_icons` を `nerd` にすると、ラベル付きの各指標の前に Nerd Font のグリフが付きます。`@gpu_revamped_<metric>_label` はグリフを置き換え、`off` はラベルを出さず、空のオプションは既定のままです。`@gpu_revamped_<metric>_width` は値を左側でその文字数まで埋め、`@gpu_revamped_fixed_width` を `on` にすると各値を本来の幅まで埋めます。幅を超える値は切りません。指標は `percentage`、`temp`、`freq`、`graph`、`power`、`power_pct`、`fan`、`enc`、`dec`、`throttle`、`pstate`、`top_process`、`gram_percentage`、`gram_used` です。アイコン、ラベル、テキストを `off` にすると何も出しません。
 
-`@gpu_revamped_fixed_width` を `on` にすると、各値を左側から最大幅まで埋めます。割合なら 4 文字なので、`9%` が `42%` になっても右寄せのステータスラインの残りがずれません。`@gpu_revamped_<metric>_width` は 1 つの指標の幅を決め、固定幅より優先されます。長い値が切り詰められることはありません。
+### 段階ごとの色
 
-### レンダーモード
+負荷、温度、メモリにはそれぞれ低、中、高の段階があります。`@gpu_revamped_<tier>_icon`、`_fg_color`、`_bg_color` が `#{gpu_icon}`、`#{gpu_fg_color}`、`#{gpu_bg_color}` を決め、`temp_` と `gram_` を前に付けた同じ名前が温度とメモリを決めます。負荷は `@gpu_revamped_medium_thresh` で中、`@gpu_revamped_high_thresh` で高になり、温度は度で `@gpu_revamped_temp_medium_thresh` と `@gpu_revamped_temp_high_thresh`、メモリは `@gpu_revamped_gram_medium_thresh` と `@gpu_revamped_gram_high_thresh` で決まります。計測値が保存されるまで、段階のプレースホルダーは何も出しません。
 
-既定では各プレースホルダーは `#()` 呼び出しになり、tmux はステータスを再描画するたびにそれを実行し直します。`@gpu_revamped_render` を `options` にすると、各プレースホルダーは `#{E:@gpu_revamped_out_gpu_percentage}` のようなオプションの読み取りになります。その場合はサーバーごとに 1 つのバックグラウンドプロセスが `@gpu_revamped_interval` 秒ごとに GPU を計測し、ステータスラインが使う値をすべて 1 回の tmux 呼び出しで書き込み、再描画を 1 回だけ行います。
+### 描画モード
 
-```tmux
-set -g @gpu_revamped_render 'options'
-set -g @gpu_revamped_fixed_width 'on'
-```
-
-サーバーが停止すると、プロセスは現在の処理を終えてから終了します。設定を再読み込みするとプロセスは置き換わり、既定のモードに戻すと停止します。
+`@gpu_revamped_render` を `options` にすると、各プレースホルダーは、1 つのバックグラウンドプロセスが毎回書き込む tmux のオプションを読み取るため、ステータスの更新でプロセスは起動しません。プロセスは `@gpu_revamped_ticker_pid` を確保し、別のプロセスが確保したときかサーバーが止まったときに終了し、再読み込みでプラグインが実行されると再び起動します。
 
 ## 設定
 
-| オプション | 既定値 | 意味 |
-|:-------|:--------|:--------|
-| `@gpu_revamped_interval` | `5` | 負荷とメモリの計測値が有効な秒数 |
-| `@gpu_revamped_detail_interval` | `60` | 温度、クロック、電力、ファン、エンコーダー、デコーダー、スロットル、P ステート、トッププロセスの値をキャッシュする秒数 |
-| `@gpu_revamped_render` | 未設定 | `options` で前述のバックグラウンドプロセスに切り替えます |
-| `@gpu_revamped_percentage_format` | `%s%%` | 負荷の書式 |
-| `@gpu_revamped_medium_thresh` | `30` | 中段階になる負荷の割合 |
-| `@gpu_revamped_high_thresh` | `80` | 高段階になる負荷の割合 |
-| `@gpu_revamped_{low,medium,high}_icon` | `▰▱▱`, `▰▰▱`, `▰▰▰` | 負荷の段階アイコン |
-| `@gpu_revamped_{low,medium,high}_{fg,bg}_color` | 空 | 負荷の段階スタイル |
+### 計測
+
+| オプション | 既定 | 内容 |
+|:--------|:--------|:--------|
+| `@gpu_revamped_interval` | `5` | 計測値が新しいとみなす秒数 |
+| `@gpu_revamped_detail_interval` | `60` | 温度、クロック、電力、ファン、コーデックの負荷、スロットリングの理由、パフォーマンスステート、トッププロセスが新しいとみなす秒数 |
+| `@gpu_revamped_history_size` | `20` | グラフが保持するサンプル数 |
+| `@gpu_revamped_render` | `jobs` | `jobs` または `options` |
+
+### 段階とアラート
+
+| オプション | 既定 | 内容 |
+|:--------|:--------|:--------|
+| `@gpu_revamped_medium_thresh` | `30` | 中の段階が始まる負荷のパーセント |
+| `@gpu_revamped_high_thresh` | `80` | 高の段階が始まる負荷のパーセント |
+| `@gpu_revamped_temp_medium_thresh` | `65` | 中の温度の段階が始まる度 |
+| `@gpu_revamped_temp_high_thresh` | `80` | 高の温度の段階が始まる度 |
+| `@gpu_revamped_gram_medium_thresh` | `50` | 中の段階が始まるメモリのパーセント |
+| `@gpu_revamped_gram_high_thresh` | `85` | 高の段階が始まるメモリのパーセント |
+| `@gpu_revamped_low_icon` | `▰▱▱` | 低の段階のアイコン。対象は 負荷 |
+| `@gpu_revamped_medium_icon` | `▰▰▱` | 中の段階のアイコン。対象は 負荷 |
+| `@gpu_revamped_high_icon` | `▰▰▰` | 高の段階のアイコン。対象は 負荷 |
+| `@gpu_revamped_low_fg_color` | なし | 低の段階の前景スタイル。対象は 負荷 |
+| `@gpu_revamped_medium_fg_color` | なし | 中の段階の前景スタイル。対象は 負荷 |
+| `@gpu_revamped_high_fg_color` | なし | 高の段階の前景スタイル。対象は 負荷 |
+| `@gpu_revamped_low_bg_color` | なし | 低の段階の背景スタイル。対象は 負荷 |
+| `@gpu_revamped_medium_bg_color` | なし | 中の段階の背景スタイル。対象は 負荷 |
+| `@gpu_revamped_high_bg_color` | なし | 高の段階の背景スタイル。対象は 負荷 |
+| `@gpu_revamped_temp_low_icon` | なし | 低の段階のアイコン。対象は 温度 |
+| `@gpu_revamped_temp_medium_icon` | なし | 中の段階のアイコン。対象は 温度 |
+| `@gpu_revamped_temp_high_icon` | なし | 高の段階のアイコン。対象は 温度 |
+| `@gpu_revamped_temp_low_fg_color` | なし | 低の段階の前景スタイル。対象は 温度 |
+| `@gpu_revamped_temp_medium_fg_color` | なし | 中の段階の前景スタイル。対象は 温度 |
+| `@gpu_revamped_temp_high_fg_color` | なし | 高の段階の前景スタイル。対象は 温度 |
+| `@gpu_revamped_temp_low_bg_color` | なし | 低の段階の背景スタイル。対象は 温度 |
+| `@gpu_revamped_temp_medium_bg_color` | なし | 中の段階の背景スタイル。対象は 温度 |
+| `@gpu_revamped_temp_high_bg_color` | なし | 高の段階の背景スタイル。対象は 温度 |
+| `@gpu_revamped_gram_low_icon` | `▰▱▱` | 低の段階のアイコン。対象は メモリ |
+| `@gpu_revamped_gram_medium_icon` | `▰▰▱` | 中の段階のアイコン。対象は メモリ |
+| `@gpu_revamped_gram_high_icon` | `▰▰▰` | 高の段階のアイコン。対象は メモリ |
+| `@gpu_revamped_gram_low_fg_color` | なし | 低の段階の前景スタイル。対象は メモリ |
+| `@gpu_revamped_gram_medium_fg_color` | なし | 中の段階の前景スタイル。対象は メモリ |
+| `@gpu_revamped_gram_high_fg_color` | なし | 高の段階の前景スタイル。対象は メモリ |
+| `@gpu_revamped_gram_low_bg_color` | なし | 低の段階の背景スタイル。対象は メモリ |
+| `@gpu_revamped_gram_medium_bg_color` | なし | 中の段階の背景スタイル。対象は メモリ |
+| `@gpu_revamped_gram_high_bg_color` | なし | 高の段階の背景スタイル。対象は メモリ |
+
+### 書式とラベル
+
+| オプション | 既定 | 内容 |
+|:--------|:--------|:--------|
 | `@gpu_revamped_temp_unit` | `C` | `C` または `F` |
-| `@gpu_revamped_temp_format` | `%s°C`、単位が `F` なら `%s°F` | 温度の書式 |
-| `@gpu_revamped_temp_medium_thresh` | `65` | 中段階になる温度 |
-| `@gpu_revamped_temp_high_thresh` | `80` | 高段階になる温度 |
-| `@gpu_revamped_temp_{low,medium,high}_icon` | 空 | 温度の段階アイコン |
-| `@gpu_revamped_temp_{low,medium,high}_{fg,bg}_color` | 空 | 温度の段階スタイル |
-| `@gpu_revamped_freq_format` | `%sMHz` | クロックの書式 |
-| `@gpu_revamped_gram_format` | `%s%%` | メモリ使用率の書式 |
-| `@gpu_revamped_gram_medium_thresh` | `50` | 中段階になるメモリ使用率 |
-| `@gpu_revamped_gram_high_thresh` | `85` | 高段階になるメモリ使用率 |
-| `@gpu_revamped_gram_{low,medium,high}_icon` | `▰▱▱`, `▰▰▱`, `▰▰▰` | メモリの段階アイコン |
-| `@gpu_revamped_gram_{low,medium,high}_{fg,bg}_color` | 空 | メモリの段階スタイル |
-| `@gpu_revamped_gram_abs_format` | `%s / %s` | `#{gram_used}` の書式 |
-| `@gpu_revamped_power_format` | `%sW` | 消費電力の書式 |
-| `@gpu_revamped_power_pct_format` | `%s%%` | 電力割合の書式 |
-| `@gpu_revamped_fan_format` | `%s%%` | ファン速度の書式 |
-| `@gpu_revamped_enc_format`, `@gpu_revamped_dec_format` | `%s%%` | エンコーダーとデコーダー使用率の書式 |
-| `@gpu_revamped_throttle_format` | `%s` | スロットル理由の書式 |
-| `@gpu_revamped_pstate_format` | `%s` | P ステートの書式 |
-| `@gpu_revamped_top_process_format` | `%s` | トッププロセスの書式 |
-| `@gpu_revamped_history_size` | `20` | `#{gpu_graph}` に保持する計測数 |
-| `@gpu_revamped_icons` | `ascii` | `nerd` ですべての値に Nerd Font のラベルを付けます |
-| `@gpu_revamped_<metric>_label` | 未設定 | 1 つの指標の前に表示するラベル |
-| `@gpu_revamped_fixed_width` | `off` | `on` ですべての値を最大幅まで埋めます |
-| `@gpu_revamped_<metric>_width` | 未設定 | 1 つの指標の幅 |
-| `@gpu_revamped_popup_key` | `M-g` | 詳細ポップアップのキー。`off` なら何もバインドしません |
-| `@gpu_revamped_popup_command` | 自動 | ポップアップで実行するコマンド |
-| `@gpu_revamped_popup_width`, `@gpu_revamped_popup_height` | `80%` | ポップアップの大きさ |
+| `@gpu_revamped_percentage_format` | `%s%%` | printf 書式。対象は 負荷のパーセント |
+| `@gpu_revamped_temp_format` | なし | printf 書式。対象は 温度。既定は `%s`、度の記号、単位 |
+| `@gpu_revamped_freq_format` | `%sMHz` | printf 書式。対象は クロック |
+| `@gpu_revamped_power_format` | `%sW` | printf 書式。対象は 消費電力 |
+| `@gpu_revamped_power_pct_format` | `%s%%` | printf 書式。対象は 電力の上限に対する割合 |
+| `@gpu_revamped_fan_format` | `%s%%` | printf 書式。対象は ファン速度 |
+| `@gpu_revamped_enc_format` | `%s%%` | printf 書式。対象は エンコーダーの負荷 |
+| `@gpu_revamped_dec_format` | `%s%%` | printf 書式。対象は デコーダーの負荷 |
+| `@gpu_revamped_throttle_format` | `%s` | printf 書式。対象は スロットリングの理由 |
+| `@gpu_revamped_pstate_format` | `%s` | printf 書式。対象は パフォーマンスステート |
+| `@gpu_revamped_top_process_format` | `%s` | printf 書式。対象は トッププロセス |
+| `@gpu_revamped_gram_format` | `%s%%` | printf 書式。対象は メモリ |
+| `@gpu_revamped_gram_abs_format` | `%s / %s` | printf 書式。対象は 使用中と合計のメモリ |
+| `@gpu_revamped_icons` | `ascii` | `ascii` または `nerd` |
+| `@gpu_revamped_fixed_width` | `off` | `on` ですべての値を本来の幅まで埋めます |
+| `@gpu_revamped_percentage_label` | なし | 前に付けるラベル。対象は 負荷のパーセント |
+| `@gpu_revamped_temp_label` | なし | 前に付けるラベル。対象は 温度 |
+| `@gpu_revamped_freq_label` | なし | 前に付けるラベル。対象は クロック |
+| `@gpu_revamped_graph_label` | なし | 前に付けるラベル。対象は グラフ |
+| `@gpu_revamped_power_label` | なし | 前に付けるラベル。対象は 消費電力 |
+| `@gpu_revamped_power_pct_label` | なし | 前に付けるラベル。対象は 電力の上限に対する割合 |
+| `@gpu_revamped_fan_label` | なし | 前に付けるラベル。対象は ファン速度 |
+| `@gpu_revamped_enc_label` | なし | 前に付けるラベル。対象は エンコーダーの負荷 |
+| `@gpu_revamped_dec_label` | なし | 前に付けるラベル。対象は デコーダーの負荷 |
+| `@gpu_revamped_throttle_label` | なし | 前に付けるラベル。対象は スロットリングの理由 |
+| `@gpu_revamped_pstate_label` | なし | 前に付けるラベル。対象は パフォーマンスステート |
+| `@gpu_revamped_top_process_label` | なし | 前に付けるラベル。対象は トッププロセス |
+| `@gpu_revamped_gram_percentage_label` | なし | 前に付けるラベル。対象は メモリのパーセント |
+| `@gpu_revamped_gram_used_label` | なし | 前に付けるラベル。対象は 使用中のメモリ |
+| `@gpu_revamped_percentage_width` | なし | 幅。対象は 負荷のパーセント |
+| `@gpu_revamped_temp_width` | なし | 幅。対象は 温度 |
+| `@gpu_revamped_freq_width` | なし | 幅。対象は クロック |
+| `@gpu_revamped_graph_width` | なし | 幅。対象は グラフ |
+| `@gpu_revamped_power_width` | なし | 幅。対象は 消費電力 |
+| `@gpu_revamped_power_pct_width` | なし | 幅。対象は 電力の上限に対する割合 |
+| `@gpu_revamped_fan_width` | なし | 幅。対象は ファン速度 |
+| `@gpu_revamped_enc_width` | なし | 幅。対象は エンコーダーの負荷 |
+| `@gpu_revamped_dec_width` | なし | 幅。対象は デコーダーの負荷 |
+| `@gpu_revamped_throttle_width` | なし | 幅。対象は スロットリングの理由 |
+| `@gpu_revamped_pstate_width` | なし | 幅。対象は パフォーマンスステート |
+| `@gpu_revamped_top_process_width` | なし | 幅。対象は トッププロセス |
+| `@gpu_revamped_gram_percentage_width` | なし | 幅。対象は メモリのパーセント |
+| `@gpu_revamped_gram_used_width` | なし | 幅。対象は 使用中のメモリ |
 
-### テーマカラー
+### ポップアップ
 
-段階スタイルは既定で空なので、各指標はステータスライン自身の色のままです。テーマの正確な 16 進値で段階を緑、黄、赤に色分けするには、次のブロックを 1 つコピーします。
-
-<details>
-<summary><strong>Catppuccin Mocha</strong></summary>
-
-```tmux
-set -g @gpu_revamped_low_fg_color '#[fg=#a6e3a1]'
-set -g @gpu_revamped_medium_fg_color '#[fg=#f9e2af]'
-set -g @gpu_revamped_high_fg_color '#[fg=#f38ba8]'
-set -g @gpu_revamped_temp_low_fg_color '#[fg=#a6e3a1]'
-set -g @gpu_revamped_temp_medium_fg_color '#[fg=#f9e2af]'
-set -g @gpu_revamped_temp_high_fg_color '#[fg=#f38ba8]'
-set -g @gpu_revamped_gram_low_fg_color '#[fg=#a6e3a1]'
-set -g @gpu_revamped_gram_medium_fg_color '#[fg=#f9e2af]'
-set -g @gpu_revamped_gram_high_fg_color '#[fg=#f38ba8]'
-```
-
-</details>
-
-<details>
-<summary><strong>Dracula</strong></summary>
-
-```tmux
-set -g @gpu_revamped_low_fg_color '#[fg=#50fa7b]'
-set -g @gpu_revamped_medium_fg_color '#[fg=#f1fa8c]'
-set -g @gpu_revamped_high_fg_color '#[fg=#ff5555]'
-set -g @gpu_revamped_temp_low_fg_color '#[fg=#50fa7b]'
-set -g @gpu_revamped_temp_medium_fg_color '#[fg=#f1fa8c]'
-set -g @gpu_revamped_temp_high_fg_color '#[fg=#ff5555]'
-set -g @gpu_revamped_gram_low_fg_color '#[fg=#50fa7b]'
-set -g @gpu_revamped_gram_medium_fg_color '#[fg=#f1fa8c]'
-set -g @gpu_revamped_gram_high_fg_color '#[fg=#ff5555]'
-```
-
-</details>
-
-<details>
-<summary><strong>Nord</strong></summary>
-
-```tmux
-set -g @gpu_revamped_low_fg_color '#[fg=#a3be8c]'
-set -g @gpu_revamped_medium_fg_color '#[fg=#ebcb8b]'
-set -g @gpu_revamped_high_fg_color '#[fg=#bf616a]'
-set -g @gpu_revamped_temp_low_fg_color '#[fg=#a3be8c]'
-set -g @gpu_revamped_temp_medium_fg_color '#[fg=#ebcb8b]'
-set -g @gpu_revamped_temp_high_fg_color '#[fg=#bf616a]'
-set -g @gpu_revamped_gram_low_fg_color '#[fg=#a3be8c]'
-set -g @gpu_revamped_gram_medium_fg_color '#[fg=#ebcb8b]'
-set -g @gpu_revamped_gram_high_fg_color '#[fg=#bf616a]'
-```
-
-</details>
-
-<details>
-<summary><strong>Gruvbox Dark</strong></summary>
-
-```tmux
-set -g @gpu_revamped_low_fg_color '#[fg=#b8bb26]'
-set -g @gpu_revamped_medium_fg_color '#[fg=#fabd2f]'
-set -g @gpu_revamped_high_fg_color '#[fg=#fb4934]'
-set -g @gpu_revamped_temp_low_fg_color '#[fg=#b8bb26]'
-set -g @gpu_revamped_temp_medium_fg_color '#[fg=#fabd2f]'
-set -g @gpu_revamped_temp_high_fg_color '#[fg=#fb4934]'
-set -g @gpu_revamped_gram_low_fg_color '#[fg=#b8bb26]'
-set -g @gpu_revamped_gram_medium_fg_color '#[fg=#fabd2f]'
-set -g @gpu_revamped_gram_high_fg_color '#[fg=#fb4934]'
-```
-
-</details>
-
-<details>
-<summary><strong>Tokyo Night</strong></summary>
-
-```tmux
-set -g @gpu_revamped_low_fg_color '#[fg=#9ece6a]'
-set -g @gpu_revamped_medium_fg_color '#[fg=#e0af68]'
-set -g @gpu_revamped_high_fg_color '#[fg=#f7768e]'
-set -g @gpu_revamped_temp_low_fg_color '#[fg=#9ece6a]'
-set -g @gpu_revamped_temp_medium_fg_color '#[fg=#e0af68]'
-set -g @gpu_revamped_temp_high_fg_color '#[fg=#f7768e]'
-set -g @gpu_revamped_gram_low_fg_color '#[fg=#9ece6a]'
-set -g @gpu_revamped_gram_medium_fg_color '#[fg=#e0af68]'
-set -g @gpu_revamped_gram_high_fg_color '#[fg=#f7768e]'
-```
-
-</details>
-
-<details>
-<summary><strong>Solarized Dark</strong></summary>
-
-```tmux
-set -g @gpu_revamped_low_fg_color '#[fg=#859900]'
-set -g @gpu_revamped_medium_fg_color '#[fg=#b58900]'
-set -g @gpu_revamped_high_fg_color '#[fg=#dc322f]'
-set -g @gpu_revamped_temp_low_fg_color '#[fg=#859900]'
-set -g @gpu_revamped_temp_medium_fg_color '#[fg=#b58900]'
-set -g @gpu_revamped_temp_high_fg_color '#[fg=#dc322f]'
-set -g @gpu_revamped_gram_low_fg_color '#[fg=#859900]'
-set -g @gpu_revamped_gram_medium_fg_color '#[fg=#b58900]'
-set -g @gpu_revamped_gram_high_fg_color '#[fg=#dc322f]'
-```
-
-</details>
+| オプション | 既定 | 内容 |
+|:--------|:--------|:--------|
+| `@gpu_revamped_popup_key` | `M-g` | ポップアップの prefix キー。`off` で割り当てなし |
+| `@gpu_revamped_popup_width` | `80%` | ポップアップの幅 |
+| `@gpu_revamped_popup_height` | `80%` | ポップアップの高さ |
+| `@gpu_revamped_popup_command` | なし | ポップアップが実行するもの。空なら `nvtop`、`watch -n 1 rocm-smi`、`watch -n 1 nvidia-smi`、`btop`、`top` の順 |
 
 ### 内部状態
 
-次のオプションはプラグインが自分で管理します。設定しないでください。
-
-| オプション | 内容 |
-|:-------|:------|
-| `@gpu_revamped_util_history` | `#{gpu_graph}` が描く直近の負荷計測値。最大 `@gpu_revamped_history_size` 個 |
-| `@gpu_revamped_published` | ステータスラインが使う指標を空白区切りで並べたもの。読み込み時に書き込まれ、`options` レンダーモードはこれらだけを公開します |
-| `@gpu_revamped_out_<metric>` | `options` レンダーモードで公開される各値。例：`@gpu_revamped_out_gpu_percentage` |
-| `@gpu_revamped_ticker_pid` | `options` モードのバックグラウンドプロセスのプロセス ID。これと一致しなくなったプロセスは終了します |
-| `@gpu_revamped_<key>`, `@gpu_revamped_<key>_ts` | キャッシュされた読み取り値とその取得時刻。例：`@gpu_revamped_util` |
+保存された計測値は `@gpu_revamped_util`、`_temp`、`_freq`、`_gram`、`_gram_used`、`_gram_total`、`_power`、`_power_pct`、`_fan`、`_enc`、`_dec`、`_throttle`、`_pstate`、`_top_process`、`_util_history` に入り、それぞれの時刻は `_ts` で終わるオプションに入ります。`apply` は `@gpu_revamped_published` を、デーモンは `@gpu_revamped_out_<placeholder>` と `@gpu_revamped_ticker_pid` を書きます。いずれも設定ではありません。
 
 ## キーバインド
 
 | キー | 動作 | 既定 |
-|:----|:-------|:--------|
-| `prefix + M-g` | 詳細ポップアップ | バインド済み |
+|:--------|:--------|:--------|
+| `prefix + M-g` | GPU のモニターをポップアップで開きます。指定したコマンド、なければ nvtop、watch 経由の rocm-smi か nvidia-smi、btop、top の順です | 割り当て済み |
 
-`M-g` はファミリーのキー割り当てでこのプラグインに与えられたキーです。バージョン 2.0.0 から既定でバインドされ、以前のバージョンではポップアップは未バインドでした。未バインドのままにするには次のようにします。
+`@gpu_revamped_popup_key` で別のキーを指定でき、`off` にすると割り当てません。既定のキーがすでに他で使われている場合は触れず、`gpu-revamped doctor` がそれを表示します。
 
-```tmux
-set -g @gpu_revamped_popup_key 'off'
-```
+<a id="仕組み"></a>
 
 ## 仕組み
 
-```mermaid
-graph LR
-    A[gpu-revamped.tmux] --> B{レンダーモード}
-    B --> C["プレースホルダーごとの #() 呼び出し"]
-    B --> D[バックグラウンドプロセス]
-    C --> E[src/gpu.sh]
-    D --> E
-    E --> F[ベンダー別の取得処理]
-    F --> G[tmux オプションのキャッシュ]
-    G --> H[ステータスライン]
-```
+tmux がプラグインを読み込むと、[`gpu-revamped.tmux`](gpu-revamped.tmux) が 1 回実行されます。`status-left` と `status-right` が使うプレースホルダーを `@gpu_revamped_published` に記録し、それぞれを [`bin/gpu-revamped`](bin/gpu-revamped) の呼び出しに、`options` 描画モードではオプションの読み取りに置き換え、ポップアップのキーを割り当てます。これらはすべて 1 回の tmux 呼び出しで行います。
 
-エントリポイント [`gpu-revamped.tmux`](gpu-revamped.tmux) は、`status-left` と `status-right` の各プレースホルダーを [`src/gpu.sh`](src/gpu.sh) への `#()` 呼び出しに書き換えます。`options` モードではオプションの読み取りに書き換えます。[`src/gpu.sh`](src/gpu.sh) はキャッシュが間隔より古ければ更新し、書式を適用した値を出力します。取得処理は [`src/lib/gpu/gpu.sh`](src/lib/gpu/gpu.sh)、書式は [`src/lib/gpu/render.sh`](src/lib/gpu/render.sh)、スパークラインは [`src/lib/gpu/history.sh`](src/lib/gpu/history.sh)、ポップアップと doctor レポートは [`src/lib/gpu/popup.sh`](src/lib/gpu/popup.sh) にあります。
+既定のモードでは、各 `#()` の呼び出しは保存済みの計測値をすぐに返します。計測値が間隔より古ければ、ロックを取ってバックグラウンドで更新を始めるため、同時に動く更新は 1 つだけです。負荷は更新のたびに読み、それ以外はステータスラインのプレースホルダーが使い、かつ自分の時間が過ぎたときだけ読みます。
 
-macOS では更新 1 回につき `ioreg` を 1 回だけ呼び、負荷とメモリの両方に使います。数値の書式は C ロケールで処理されるため、小数点にカンマを使うロケールでも `1.5G` と表示されます。プロセス名に含まれる `#` はステータスラインに届く前にすべて二重化されるため、tmux の書式を注入できません。プラグインのパスはシェル用にクォートされるため、空白や `'` を含むディレクトリでも動きます。
+Linux の負荷は `nvidia-smi`、`/sys/class/drm` のファイル、`rocm-smi` の順で得ます。macOS では 1 回の `ioreg` 呼び出しが負荷とメモリの両方をまかないます。Mac の温度は `macmon`、そのあとに `osx-cpu-temp` と `istats` から得ます。トッププロセスの名前は `nvidia-smi` から得られ、どのユーザーでも変えられるため、tmux がステータスラインを読む前にすべての `#` を二重にします。
+
+<a id="画面"></a>
+
+## 画面
+
+<details>
+<summary>実際の tmux の中で <code>make screens</code> により録画したすべての画面。押したキーをステータスラインに表示しています</summary>
+<br>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="screens/status.png" alt="gpu-revamped: the status line"><br><sub><code>the status line</code>, より <code>hero.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/popup.png" alt="gpu-revamped: prefix M-g"><br><sub><code>prefix M-g</code>, より <code>hero.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/icons.png" alt="gpu-revamped: @gpu_revamped_icons nerd"><br><sub><code>@gpu_revamped_icons nerd</code>, より <code>hero.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/graph.png" alt="gpu-revamped: #{gpu_graph}"><br><sub><code>#{gpu_graph}</code>, より <code>hero.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/options.png" alt="gpu-revamped: @gpu_revamped_render options"><br><sub><code>@gpu_revamped_render options</code>, より <code>hero.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/card.png" alt="gpu-revamped: gpu-revamped card"><br><sub><code>gpu-revamped card</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/refresh.png" alt="gpu-revamped: gpu-revamped refresh"><br><sub><code>gpu-revamped refresh</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/status-command.png" alt="gpu-revamped: gpu-revamped status gpu_percentage"><br><sub><code>gpu-revamped status gpu_percentage</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/linux-figures.png" alt="gpu-revamped: #{gpu_power} #{gpu_power_pct} #{gpu_fan} #{gpu_enc} #{gpu_dec}"><br><sub><code>#{gpu_power} #{gpu_power_pct} #{gpu_fan} #{gpu_enc} #{gpu_dec}</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/linux-state.png" alt="gpu-revamped: #{gpu_throttle} #{gpu_pstate} #{gpu_top_process}"><br><sub><code>#{gpu_throttle} #{gpu_pstate} #{gpu_top_process}</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/load-tiers.png" alt="gpu-revamped: #{gpu_fg_color} #{gpu_bg_color} #{gpu_icon}"><br><sub><code>#{gpu_fg_color} #{gpu_bg_color} #{gpu_icon}</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/thresholds.png" alt="gpu-revamped: @gpu_revamped_medium_thresh and @gpu_revamped_high_thresh"><br><sub><code>@gpu_revamped_medium_thresh and @gpu_revamped_high_thresh</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/tier-icons.png" alt="gpu-revamped: @gpu_revamped_low_icon, _medium_icon and _high_icon"><br><sub><code>@gpu_revamped_low_icon, _medium_icon and _high_icon</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/temp-tiers.png" alt="gpu-revamped: #{gpu_temp_icon} #{gpu_temp_fg_color} #{gpu_temp_bg_color}"><br><sub><code>#{gpu_temp_icon} #{gpu_temp_fg_color} #{gpu_temp_bg_color}</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/memory.png" alt="gpu-revamped: #{gram_percentage} #{gram_icon} #{gram_used}"><br><sub><code>#{gram_percentage} #{gram_icon} #{gram_used}</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/memory-tiers.png" alt="gpu-revamped: @gpu_revamped_gram_medium_thresh and the gram tiers"><br><sub><code>@gpu_revamped_gram_medium_thresh and the gram tiers</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/unit.png" alt="gpu-revamped: @gpu_revamped_temp_unit F"><br><sub><code>@gpu_revamped_temp_unit F</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/temp-format.png" alt="gpu-revamped: @gpu_revamped_temp_format"><br><sub><code>@gpu_revamped_temp_format</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/formats.png" alt="gpu-revamped: @gpu_revamped_percentage_format and the other formats"><br><sub><code>@gpu_revamped_percentage_format and the other formats</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/state-formats.png" alt="gpu-revamped: @gpu_revamped_throttle_format, _pstate_format, _top_process_format and _gram_format"><br><sub><code>@gpu_revamped_throttle_format, _pstate_format, _top_process_format and _gram_format</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/nerd.png" alt="gpu-revamped: @gpu_revamped_icons nerd"><br><sub><code>@gpu_revamped_icons nerd</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/nerd-more.png" alt="gpu-revamped: @gpu_revamped_icons nerd on the rest"><br><sub><code>@gpu_revamped_icons nerd on the rest</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/labels.png" alt="gpu-revamped: @gpu_revamped_percentage_label and off"><br><sub><code>@gpu_revamped_percentage_label and off</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/fixed.png" alt="gpu-revamped: @gpu_revamped_fixed_width on"><br><sub><code>@gpu_revamped_fixed_width on</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/width.png" alt="gpu-revamped: @gpu_revamped_percentage_width"><br><sub><code>@gpu_revamped_percentage_width</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/graph-width.png" alt="gpu-revamped: @gpu_revamped_graph_width"><br><sub><code>@gpu_revamped_graph_width</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/history.png" alt="gpu-revamped: @gpu_revamped_history_size"><br><sub><code>@gpu_revamped_history_size</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/macos.png" alt="gpu-revamped: the macOS readers"><br><sub><code>the macOS readers</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/list.png" alt="gpu-revamped: gpu-revamped list"><br><sub><code>gpu-revamped list</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/json.png" alt="gpu-revamped: gpu-revamped list --json"><br><sub><code>gpu-revamped list --json</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/flags.png" alt="gpu-revamped: gpu-revamped --interval 3 --icons nerd list"><br><sub><code>gpu-revamped --interval 3 --icons nerd list</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/bad-value.png" alt="gpu-revamped: a bad value"><br><sub><code>a bad value</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/bad-status.png" alt="gpu-revamped: an unknown placeholder"><br><sub><code>an unknown placeholder</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/popup-command.png" alt="gpu-revamped: gpu-revamped popup"><br><sub><code>gpu-revamped popup</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/popup-missing.png" alt="gpu-revamped: @gpu_revamped_popup_command that is not installed"><br><sub><code>@gpu_revamped_popup_command that is not installed</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/popup-size.png" alt="gpu-revamped: @gpu_revamped_popup_width and _popup_height"><br><sub><code>@gpu_revamped_popup_width and _popup_height</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/apply.png" alt="gpu-revamped: gpu-revamped apply with a named key"><br><sub><code>gpu-revamped apply with a named key</code>, より <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/refresh-options.png" alt="gpu-revamped: @gpu_revamped_interval and _detail_interval"><br><sub><code>@gpu_revamped_interval and _detail_interval</code>, より <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/version.png" alt="gpu-revamped: gpu-revamped version"><br><sub><code>gpu-revamped version</code>, より <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/error.png" alt="gpu-revamped: an unknown command"><br><sub><code>an unknown command</code>, より <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/doctor.png" alt="gpu-revamped: gpu-revamped doctor"><br><sub><code>gpu-revamped doctor</code>, より <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/plain-doctor.png" alt="gpu-revamped: NO_COLOR=1 gpu-revamped doctor"><br><sub><code>NO_COLOR=1 gpu-revamped doctor</code>, より <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/card-plain.png" alt="gpu-revamped: gpu-revamped card, again"><br><sub><code>gpu-revamped card, again</code>, より <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/menu.png" alt="gpu-revamped: the menu"><br><sub><code>the menu</code>, より <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/menu-list.png" alt="gpu-revamped: the menu's second choice"><br><sub><code>the menu's second choice</code>, より <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/help.png" alt="gpu-revamped: gpu-revamped help"><br><sub><code>gpu-revamped help</code>, より <code>help.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/theme-catppuccin-mocha.png" alt="gpu-revamped: --theme catppuccin-mocha"><br><sub><code>--theme catppuccin-mocha</code>, より <code>themes.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/theme-dracula.png" alt="gpu-revamped: --theme dracula"><br><sub><code>--theme dracula</code>, より <code>themes.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/theme-nord.png" alt="gpu-revamped: --theme nord"><br><sub><code>--theme nord</code>, より <code>themes.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/theme-gruvbox.png" alt="gpu-revamped: --theme gruvbox"><br><sub><code>--theme gruvbox</code>, より <code>themes.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/theme-tokyo-night.png" alt="gpu-revamped: --theme tokyo-night"><br><sub><code>--theme tokyo-night</code>, より <code>themes.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/theme-catppuccin-latte.png" alt="gpu-revamped: --theme catppuccin-latte"><br><sub><code>--theme catppuccin-latte</code>, より <code>themes.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/theme-mono.png" alt="gpu-revamped: --theme mono"><br><sub><code>--theme mono</code>, より <code>themes.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/accent.png" alt="gpu-revamped: GPU_REVAMPED_ACCENT"><br><sub><code>GPU_REVAMPED_ACCENT</code>, より <code>themes.tape</code></sub></td>
+</tr>
+</table>
+
+録画は本物のプラグインと tmux を動かします。`nvidia-smi`、`ioreg`、`sysctl`、`macmon`、`nvtop` は小さなスクリプトが代わりを務めるため、画面の数値はそれらのものです。`uname` の代役で、プラグインの Linux 用と macOS 用の読み取りを切り替えます。
+
+</details>
+
+## 移植性
+
+プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
+
+| シェル | 状態 |
+|:------|:-------|
+| `dash`、macOS の `/bin/sh` | 対応 |
+| `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
+
+| システム | 状態 |
+|:-------|:-------|
+| macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
+| Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
 |:--------|:-------------|
-| `make test` | [`test/`](test) 配下の bats テスト |
-| `make lint` | すべてのシェルファイルに対する warning 重大度の shellcheck |
-| `make coverage` | Linux での kcov による行カバレッジ。95% 未満で失敗します |
+| `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
+| `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
+| `make test` | システムの `sh` で bats のテスト |
+| `make test-all` | インストール済みのすべてのシェルでテスト。macOS では bash と zsh の両方のビルドを含みます |
+| `make test-linux` | Ubuntu のコンテナでテスト |
+| `make coverage` | この Mac と Ubuntu のコンテナで bashcov を実行し、合算して 100 パーセントで判定します |
+| `make screens` | 上の画面を、本物のプラグインから tmux の中で VHS で録画します。macOS で実行します |
+| `make install` | コマンド、manページ、補完を `PREFIX` の下に置きます |
 
 macOS では、`brew bundle` を実行すると、これらのターゲットが使うツールがすべて [`Brewfile`](Brewfile) からインストールされます。
 
-[`src/lib/gpu/gpu.sh`](src/lib/gpu/gpu.sh) のパーサーはツールの出力を引数で受け取って数値を返し、ツールの呼び出しはすべて小さな `_read_*` ラッパーに収まっています。そのため、テストは GPU なしで記録済みの出力を渡せます。
+コミットは Conventional Commits の形式に従い、そのまま `main` に入ります。`main` で `ci` が成功すると、`release.yml` が semantic-release を実行します。前回のタグ以降に `feat` か `fix` があればリリースを公開し、バージョン定数を更新し、変更内容を [`CHANGELOG.md`](CHANGELOG.md) に追加します。
 
 ## ライセンス
 

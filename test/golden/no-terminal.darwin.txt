@@ -1,0 +1,3 @@
+$ gpu-revamped
+gpu-revamped: no command given. run 'gpu-revamped help' for usage.
+exit 1

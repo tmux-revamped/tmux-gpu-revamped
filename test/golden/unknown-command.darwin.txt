@@ -1,0 +1,3 @@
+$ gpu-revamped frobnicate
+gpu-revamped: unknown command 'frobnicate'. run 'gpu-revamped help' for usage.
+exit 1

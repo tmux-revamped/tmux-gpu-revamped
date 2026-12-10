@@ -1,0 +1,191 @@
+$ gpu-revamped help
+gpu-revamped - load, temperature, clock, power and memory in the status bar
+
+usage:
+  gpu-revamped apply          bind the key and fill the placeholders
+  gpu-revamped list           print what apply would send to tmux
+  gpu-revamped status NAME    print one placeholder: gpu_percentage, gpu_icon,
+                              gpu_fg_color, gpu_bg_color, gpu_graph, gpu_temp,
+                              gpu_temp_icon, gpu_temp_fg_color,
+                              gpu_temp_bg_color, gpu_freq, gpu_power,
+                              gpu_power_pct, gpu_fan, gpu_enc, gpu_dec,
+                              gpu_throttle, gpu_pstate, gpu_top_process,
+                              gram_percentage, gram_icon, gram_fg_color,
+                              gram_bg_color or gram_used
+  gpu-revamped refresh        read the GPU now for the status line
+  gpu-revamped card           print every figure as a table
+  gpu-revamped popup          open a GPU monitor in a tmux popup
+  gpu-revamped daemon         publish the placeholders on every tick, for
+                              the options render mode
+  gpu-revamped doctor         check this machine
+  gpu-revamped version        print the version
+  gpu-revamped help           print this page
+
+keys:
+  --popup-key KEY             the prefix key for the monitor popup, or off
+  --popup-width SIZE          the popup's width, such as 80%
+  --popup-height SIZE         the popup's height, such as 60%
+  --popup-command COMMAND     what the popup runs, default nvtop, then
+                              rocm-smi or nvidia-smi under watch, btop or top
+
+sampling:
+  --interval SECONDS          how long a reading stays fresh
+  --detail-interval SECONDS   how long the temperature, the clock, the power,
+                              the fan, the codec load, the throttle reason,
+                              the P-state and the top process stay fresh
+  --render MODE               jobs or options
+  --history-size COUNT        samples kept for the graph
+
+tiers:
+  --medium-thresh PERCENT     where the medium load tier starts
+  --high-thresh PERCENT       where the high load tier starts
+  --temp-medium-thresh DEGREES
+                              where the medium temperature tier starts
+  --temp-high-thresh DEGREES  where the high temperature tier starts
+  --gram-medium-thresh PERCENT
+                              where the medium memory tier starts
+  --gram-high-thresh PERCENT  where the high memory tier starts
+  --TIER-icon TEXT            what #{gpu_icon} prints in the low, medium or
+                              high tier
+  --TIER-fg-color STYLE       what #{gpu_fg_color} prints in each tier
+  --TIER-bg-color STYLE       what #{gpu_bg_color} prints in each tier
+  --temp-TIER-icon TEXT       what #{gpu_temp_icon} prints in each tier
+  --temp-TIER-fg-color STYLE  what #{gpu_temp_fg_color} prints in each tier
+  --temp-TIER-bg-color STYLE  what #{gpu_temp_bg_color} prints in each tier
+  --gram-TIER-icon TEXT       what #{gram_icon} prints in each tier
+  --gram-TIER-fg-color STYLE  what #{gram_fg_color} prints in each tier
+  --gram-TIER-bg-color STYLE  what #{gram_bg_color} prints in each tier
+
+formats:
+  --percentage-format FORMAT  printf format of the load percent
+  --temp-format FORMAT        printf format of the temperature
+  --temp-unit C|F             the unit of the temperature
+  --freq-format FORMAT        printf format of the clock in megahertz
+  --power-format FORMAT       printf format of the power in watts
+  --power-pct-format FORMAT   printf format of the power as a share of its limit
+  --fan-format FORMAT         printf format of the fan speed
+  --enc-format FORMAT         printf format of the encoder load
+  --dec-format FORMAT         printf format of the decoder load
+  --throttle-format FORMAT    printf format of the throttle reason
+  --pstate-format FORMAT      printf format of the performance state
+  --top-process-format FORMAT printf format of the top process
+  --gram-format FORMAT        printf format of the memory percent
+  --gram-abs-format FORMAT    printf format of the used and total memory
+  --icons SET                 ascii, or nerd for a Nerd Font glyph before
+                              every metric
+  --METRIC-label TEXT         the label before one metric
+  --fixed-width on|off        on pads every figure to its natural width
+  --METRIC-width COUNT        the width of one metric
+
+output:
+  --json                      list prints one JSON object
+  --theme NAME                the look: kodougu, catppuccin-mocha,
+                              catppuccin-latte, dracula, nord, gruvbox,
+                              tokyo-night or mono
+
+environment:
+  GPU_REVAMPED_<SETTING>   the same as the option of that name, such as
+                           GPU_REVAMPED_INTERVAL for --interval
+  GPU_REVAMPED_THEME       the look, when --theme is not given
+  GPU_REVAMPED_ACCENT      a colour such as #CBA6F7 for the accent
+  KODOUGU_THEME            the family look, when neither is given
+  KODOUGU_ACCENT           the family accent, when the tool's is unset
+  NO_COLOR                 turn colour off
+
+tmux options:
+  @gpu_revamped_popup_key           the monitor popup key (default M-g)
+  @gpu_revamped_popup_width         width of the popup (default 80%)
+  @gpu_revamped_popup_height        height of the popup (default 80%)
+  @gpu_revamped_popup_command       what the popup runs (default nvtop,
+                                    then rocm-smi or nvidia-smi under
+                                    watch, btop or top)
+  @gpu_revamped_interval            seconds a reading stays fresh
+                                    (default 5)
+  @gpu_revamped_detail_interval     seconds the temperature, the clock, the
+                                    power, the fan, the codec load, the
+                                    throttle reason, the P-state and the top
+                                    process stay fresh (default 60)
+  @gpu_revamped_render              jobs or options (default jobs)
+  @gpu_revamped_history_size        samples kept for the graph (default 20)
+  @gpu_revamped_medium_thresh       percent that starts the medium load tier
+                                    (default 30)
+  @gpu_revamped_high_thresh         percent that starts the high load tier
+                                    (default 80)
+  @gpu_revamped_temp_medium_thresh  degrees that start the medium
+                                    temperature tier (default 65)
+  @gpu_revamped_temp_high_thresh    degrees that start the high
+                                    temperature tier (default 80)
+  @gpu_revamped_gram_medium_thresh  percent that starts the medium memory
+                                    tier (default 50)
+  @gpu_revamped_gram_high_thresh    percent that starts the high memory
+                                    tier (default 85)
+  @gpu_revamped_<tier>_icon         icon of the low, medium or high load tier
+                                    (default one, two or three bars)
+  @gpu_revamped_<tier>_fg_color     style of #{gpu_fg_color} in each tier
+                                    (default none)
+  @gpu_revamped_<tier>_bg_color     style of #{gpu_bg_color} in each tier
+                                    (default none)
+  @gpu_revamped_temp_<tier>_icon    icon of #{gpu_temp_icon} (default none)
+  @gpu_revamped_temp_<tier>_fg_color
+                                    style of #{gpu_temp_fg_color}
+                                    (default none)
+  @gpu_revamped_temp_<tier>_bg_color
+                                    style of #{gpu_temp_bg_color}
+                                    (default none)
+  @gpu_revamped_gram_<tier>_icon    icon of #{gram_icon} (default one, two or
+                                    three bars)
+  @gpu_revamped_gram_<tier>_fg_color
+                                    style of #{gram_fg_color}
+                                    (default none)
+  @gpu_revamped_gram_<tier>_bg_color
+                                    style of #{gram_bg_color}
+                                    (default none)
+  @gpu_revamped_temp_unit           C or F (default C)
+  @gpu_revamped_percentage_format   format of #{gpu_percentage}
+                                    (default "%s%%")
+  @gpu_revamped_temp_format         format of #{gpu_temp}
+                                    (default "%s" and the degree sign
+                                    and the unit)
+  @gpu_revamped_freq_format         format of #{gpu_freq}
+                                    (default "%sMHz")
+  @gpu_revamped_power_format        format of #{gpu_power} (default "%sW")
+  @gpu_revamped_power_pct_format    format of #{gpu_power_pct}
+                                    (default "%s%%")
+  @gpu_revamped_fan_format          format of #{gpu_fan} (default "%s%%")
+  @gpu_revamped_enc_format          format of #{gpu_enc} (default "%s%%")
+  @gpu_revamped_dec_format          format of #{gpu_dec} (default "%s%%")
+  @gpu_revamped_throttle_format     format of #{gpu_throttle} (default "%s")
+  @gpu_revamped_pstate_format       format of #{gpu_pstate} (default "%s")
+  @gpu_revamped_top_process_format  format of #{gpu_top_process}
+                                    (default "%s")
+  @gpu_revamped_gram_format         format of #{gram_percentage}
+                                    (default "%s%%")
+  @gpu_revamped_gram_abs_format     format of #{gram_used}
+                                    (default "%s / %s")
+  @gpu_revamped_icons               ascii or nerd (default ascii)
+  @gpu_revamped_fixed_width         on or off (default off)
+  @gpu_revamped_<metric>_label      label before one metric (default none)
+  @gpu_revamped_<metric>_width      width of one metric (default none)
+  @revamped_theme                   the family look (default kodougu)
+
+notes:
+  A metric that takes a label and a width is percentage, temp, freq, graph,
+  power, power_pct, fan, enc, dec, throttle, pstate, top_process,
+  gram_percentage or gram_used, written with dashes in an option, such as
+  --top-process-label. An icon or a label set to off prints nothing.
+  The placeholders are the names status takes. Each prints the stored
+  reading at once, and starts one background reading when it is older than
+  the interval. The temperature, the clock, the power, the fan, the codec
+  load, the throttle reason, the P-state, the top process and the memory
+  are read only for a placeholder the status line uses. Power, fan, encoder,
+  decoder, throttle, P-state and top process come from NVIDIA and AMD tools
+  on Linux and print nothing elsewhere. With --render options each
+  placeholder reads a tmux option that a background process fills on every
+  tick, so a status refresh starts no process.
+
+examples:
+  gpu-revamped status gpu_percentage
+  gpu-revamped card
+  gpu-revamped --icons nerd --fixed-width on apply
+  gpu-revamped list --json
+exit 0

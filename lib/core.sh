@@ -1,0 +1,6 @@
+#!/bin/sh
+
+[ -n "${GPU_REVAMPED_CORE_LOADED:-}" ] && return 0
+GPU_REVAMPED_CORE_LOADED=1
+
+readonly GPU_REVAMPED_VERSION="3.0.0"

@@ -1,0 +1,20 @@
+$ gpu-revamped doctor
+tmux               ok       <path>, 3.8
+popup              ok       tmux 3.8 opens the detail popup
+ioreg              warn     without it the load and the memory stay empty
+sysctl             warn     without it the clock and the memory stay empty
+system_profiler    warn     without it the clock stays empty on an Intel Mac
+macmon             warn     without it the temperature stays empty on Apple Silicon
+osx-cpu-temp       warn     the temperature falls back to istats
+istats             warn     without it and osx-cpu-temp the temperature stays empty on an Intel Mac
+power              warn     macOS has no source for power, fan, encoder, decoder, throttle, P-state or top process, so those stay empty
+monitor            warn     top is not installed, so the popup names it in a message
+settings           ok       every option holds a value it knows
+keys               ok       every key it binds is free or its own
+gum                ok       <path>
+awk                ok       <path>, <flavor>
+sed                ok       <path>, <flavor>
+tr                 ok       <path>, <flavor>
+date               ok       <path>, <flavor>
+cat                ok       <path>, <flavor>
+exit 0

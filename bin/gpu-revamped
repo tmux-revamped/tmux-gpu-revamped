@@ -1,0 +1,551 @@
+#!/bin/sh
+[ -n "${ZSH_VERSION:-}" ] && emulate sh
+set -u
+
+gpu_revamped_self="$0"
+case "${gpu_revamped_self}" in
+*/*) ;;
+*) gpu_revamped_self="$(command -v -- "${gpu_revamped_self}")" || exit ;;
+esac
+gpu_revamped_lib="$(cd "${gpu_revamped_self%/*}/../lib" && pwd)" || exit 1
+
+for gpu_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(GPU_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
+  case "${gpu_revamped_inherited}" in
+  REVAMPED_TEST_*) continue ;;
+  *) unset "${gpu_revamped_inherited}" ;;
+  esac
+done
+
+REVAMPED_LIB="${gpu_revamped_lib}"
+# shellcheck source=SCRIPTDIR/../lib/core.sh
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/gpu.sh
+. "${REVAMPED_LIB}/gpu.sh" || exit
+
+gpu_revamped_interface() {
+  REVAMPED_UI_NAME=gpu-revamped REVAMPED_UI_VERSION="${GPU_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="load, temperature, clock, power and memory in the status bar"
+  if [ -n "${GPU_REVAMPED_ACCENT:-}" ]; then
+    REVAMPED_UI_ACCENT_CHOICE="${GPU_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=GPU_REVAMPED_ACCENT
+  fi
+  # shellcheck source=SCRIPTDIR/../lib/cli.sh
+  . "${REVAMPED_LIB}/cli.sh" || return
+  # shellcheck source=SCRIPTDIR/../lib/doctor.sh
+  . "${REVAMPED_LIB}/doctor.sh"
+}
+
+gpu_revamped_usage() {
+  gpu_revamped_interface || return
+  revamped_cli_usage_error "$1"
+}
+
+gpu_revamped_bad() {
+  gpu_revamped_interface || return
+  revamped_cli_die "$1"
+}
+
+gpu_revamped_help() {
+  revamped_cli_help_page <<'HELP'
+gpu-revamped - load, temperature, clock, power and memory in the status bar
+
+usage:
+  gpu-revamped apply          bind the key and fill the placeholders
+  gpu-revamped list           print what apply would send to tmux
+  gpu-revamped status NAME    print one placeholder: gpu_percentage, gpu_icon,
+                              gpu_fg_color, gpu_bg_color, gpu_graph, gpu_temp,
+                              gpu_temp_icon, gpu_temp_fg_color,
+                              gpu_temp_bg_color, gpu_freq, gpu_power,
+                              gpu_power_pct, gpu_fan, gpu_enc, gpu_dec,
+                              gpu_throttle, gpu_pstate, gpu_top_process,
+                              gram_percentage, gram_icon, gram_fg_color,
+                              gram_bg_color or gram_used
+  gpu-revamped refresh        read the GPU now for the status line
+  gpu-revamped card           print every figure as a table
+  gpu-revamped popup          open a GPU monitor in a tmux popup
+  gpu-revamped daemon         publish the placeholders on every tick, for
+                              the options render mode
+  gpu-revamped doctor         check this machine
+  gpu-revamped version        print the version
+  gpu-revamped help           print this page
+
+keys:
+  --popup-key KEY             the prefix key for the monitor popup, or off
+  --popup-width SIZE          the popup's width, such as 80%
+  --popup-height SIZE         the popup's height, such as 60%
+  --popup-command COMMAND     what the popup runs, default nvtop, then
+                              rocm-smi or nvidia-smi under watch, btop or top
+
+sampling:
+  --interval SECONDS          how long a reading stays fresh
+  --detail-interval SECONDS   how long the temperature, the clock, the power,
+                              the fan, the codec load, the throttle reason,
+                              the P-state and the top process stay fresh
+  --render MODE               jobs or options
+  --history-size COUNT        samples kept for the graph
+
+tiers:
+  --medium-thresh PERCENT     where the medium load tier starts
+  --high-thresh PERCENT       where the high load tier starts
+  --temp-medium-thresh DEGREES
+                              where the medium temperature tier starts
+  --temp-high-thresh DEGREES  where the high temperature tier starts
+  --gram-medium-thresh PERCENT
+                              where the medium memory tier starts
+  --gram-high-thresh PERCENT  where the high memory tier starts
+  --TIER-icon TEXT            what #{gpu_icon} prints in the low, medium or
+                              high tier
+  --TIER-fg-color STYLE       what #{gpu_fg_color} prints in each tier
+  --TIER-bg-color STYLE       what #{gpu_bg_color} prints in each tier
+  --temp-TIER-icon TEXT       what #{gpu_temp_icon} prints in each tier
+  --temp-TIER-fg-color STYLE  what #{gpu_temp_fg_color} prints in each tier
+  --temp-TIER-bg-color STYLE  what #{gpu_temp_bg_color} prints in each tier
+  --gram-TIER-icon TEXT       what #{gram_icon} prints in each tier
+  --gram-TIER-fg-color STYLE  what #{gram_fg_color} prints in each tier
+  --gram-TIER-bg-color STYLE  what #{gram_bg_color} prints in each tier
+
+formats:
+  --percentage-format FORMAT  printf format of the load percent
+  --temp-format FORMAT        printf format of the temperature
+  --temp-unit C|F             the unit of the temperature
+  --freq-format FORMAT        printf format of the clock in megahertz
+  --power-format FORMAT       printf format of the power in watts
+  --power-pct-format FORMAT   printf format of the power as a share of its limit
+  --fan-format FORMAT         printf format of the fan speed
+  --enc-format FORMAT         printf format of the encoder load
+  --dec-format FORMAT         printf format of the decoder load
+  --throttle-format FORMAT    printf format of the throttle reason
+  --pstate-format FORMAT      printf format of the performance state
+  --top-process-format FORMAT printf format of the top process
+  --gram-format FORMAT        printf format of the memory percent
+  --gram-abs-format FORMAT    printf format of the used and total memory
+  --icons SET                 ascii, or nerd for a Nerd Font glyph before
+                              every metric
+  --METRIC-label TEXT         the label before one metric
+  --fixed-width on|off        on pads every figure to its natural width
+  --METRIC-width COUNT        the width of one metric
+
+output:
+  --json                      list prints one JSON object
+  --theme NAME                the look: kodougu, catppuccin-mocha,
+                              catppuccin-latte, dracula, nord, gruvbox,
+                              tokyo-night or mono
+
+environment:
+  GPU_REVAMPED_<SETTING>   the same as the option of that name, such as
+                           GPU_REVAMPED_INTERVAL for --interval
+  GPU_REVAMPED_THEME       the look, when --theme is not given
+  GPU_REVAMPED_ACCENT      a colour such as #CBA6F7 for the accent
+  KODOUGU_THEME            the family look, when neither is given
+  KODOUGU_ACCENT           the family accent, when the tool's is unset
+  NO_COLOR                 turn colour off
+
+tmux options:
+  @gpu_revamped_popup_key           the monitor popup key (default M-g)
+  @gpu_revamped_popup_width         width of the popup (default 80%)
+  @gpu_revamped_popup_height        height of the popup (default 80%)
+  @gpu_revamped_popup_command       what the popup runs (default nvtop,
+                                    then rocm-smi or nvidia-smi under
+                                    watch, btop or top)
+  @gpu_revamped_interval            seconds a reading stays fresh
+                                    (default 5)
+  @gpu_revamped_detail_interval     seconds the temperature, the clock, the
+                                    power, the fan, the codec load, the
+                                    throttle reason, the P-state and the top
+                                    process stay fresh (default 60)
+  @gpu_revamped_render              jobs or options (default jobs)
+  @gpu_revamped_history_size        samples kept for the graph (default 20)
+  @gpu_revamped_medium_thresh       percent that starts the medium load tier
+                                    (default 30)
+  @gpu_revamped_high_thresh         percent that starts the high load tier
+                                    (default 80)
+  @gpu_revamped_temp_medium_thresh  degrees that start the medium
+                                    temperature tier (default 65)
+  @gpu_revamped_temp_high_thresh    degrees that start the high
+                                    temperature tier (default 80)
+  @gpu_revamped_gram_medium_thresh  percent that starts the medium memory
+                                    tier (default 50)
+  @gpu_revamped_gram_high_thresh    percent that starts the high memory
+                                    tier (default 85)
+  @gpu_revamped_<tier>_icon         icon of the low, medium or high load tier
+                                    (default one, two or three bars)
+  @gpu_revamped_<tier>_fg_color     style of #{gpu_fg_color} in each tier
+                                    (default none)
+  @gpu_revamped_<tier>_bg_color     style of #{gpu_bg_color} in each tier
+                                    (default none)
+  @gpu_revamped_temp_<tier>_icon    icon of #{gpu_temp_icon} (default none)
+  @gpu_revamped_temp_<tier>_fg_color
+                                    style of #{gpu_temp_fg_color}
+                                    (default none)
+  @gpu_revamped_temp_<tier>_bg_color
+                                    style of #{gpu_temp_bg_color}
+                                    (default none)
+  @gpu_revamped_gram_<tier>_icon    icon of #{gram_icon} (default one, two or
+                                    three bars)
+  @gpu_revamped_gram_<tier>_fg_color
+                                    style of #{gram_fg_color}
+                                    (default none)
+  @gpu_revamped_gram_<tier>_bg_color
+                                    style of #{gram_bg_color}
+                                    (default none)
+  @gpu_revamped_temp_unit           C or F (default C)
+  @gpu_revamped_percentage_format   format of #{gpu_percentage}
+                                    (default "%s%%")
+  @gpu_revamped_temp_format         format of #{gpu_temp}
+                                    (default "%s" and the degree sign
+                                    and the unit)
+  @gpu_revamped_freq_format         format of #{gpu_freq}
+                                    (default "%sMHz")
+  @gpu_revamped_power_format        format of #{gpu_power} (default "%sW")
+  @gpu_revamped_power_pct_format    format of #{gpu_power_pct}
+                                    (default "%s%%")
+  @gpu_revamped_fan_format          format of #{gpu_fan} (default "%s%%")
+  @gpu_revamped_enc_format          format of #{gpu_enc} (default "%s%%")
+  @gpu_revamped_dec_format          format of #{gpu_dec} (default "%s%%")
+  @gpu_revamped_throttle_format     format of #{gpu_throttle} (default "%s")
+  @gpu_revamped_pstate_format       format of #{gpu_pstate} (default "%s")
+  @gpu_revamped_top_process_format  format of #{gpu_top_process}
+                                    (default "%s")
+  @gpu_revamped_gram_format         format of #{gram_percentage}
+                                    (default "%s%%")
+  @gpu_revamped_gram_abs_format     format of #{gram_used}
+                                    (default "%s / %s")
+  @gpu_revamped_icons               ascii or nerd (default ascii)
+  @gpu_revamped_fixed_width         on or off (default off)
+  @gpu_revamped_<metric>_label      label before one metric (default none)
+  @gpu_revamped_<metric>_width      width of one metric (default none)
+  @revamped_theme                   the family look (default kodougu)
+
+notes:
+  A metric that takes a label and a width is percentage, temp, freq, graph,
+  power, power_pct, fan, enc, dec, throttle, pstate, top_process,
+  gram_percentage or gram_used, written with dashes in an option, such as
+  --top-process-label. An icon or a label set to off prints nothing.
+  The placeholders are the names status takes. Each prints the stored
+  reading at once, and starts one background reading when it is older than
+  the interval. The temperature, the clock, the power, the fan, the codec
+  load, the throttle reason, the P-state, the top process and the memory
+  are read only for a placeholder the status line uses. Power, fan, encoder,
+  decoder, throttle, P-state and top process come from NVIDIA and AMD tools
+  on Linux and print nothing elsewhere. With --render options each
+  placeholder reads a tmux option that a background process fills on every
+  tick, so a status refresh starts no process.
+
+examples:
+  gpu-revamped status gpu_percentage
+  gpu-revamped card
+  gpu-revamped --icons nerd --fixed-width on apply
+  gpu-revamped list --json
+HELP
+}
+
+gpu_revamped_show_version() {
+  gpu_revamped_show_version_tmux=$(tmux -V 2>/dev/null) || gpu_revamped_show_version_tmux=missing
+  printf '%s %s\n' gpu-revamped "${GPU_REVAMPED_VERSION}"
+  printf 'tmux: %s\n' "${gpu_revamped_show_version_tmux#tmux }"
+}
+
+gpu_revamped_doctor_source() {
+  gpu_revamped_doctor_source_path=$(command -v "$1" 2>/dev/null) || gpu_revamped_doctor_source_path=""
+  if [ -n "${gpu_revamped_doctor_source_path}" ]; then
+    revamped_doctor_line "$1" ok "${gpu_revamped_doctor_source_path}, $2"
+    return 0
+  fi
+  revamped_doctor_line "$1" warn "$3"
+}
+
+gpu_revamped_doctor_drm() {
+  for gpu_revamped_doctor_drm_card in "${GPU_REVAMPED_SYS}"/class/drm/card[0-9]*; do
+    break
+  done
+  if [ -e "${gpu_revamped_doctor_drm_card}" ]; then
+    revamped_doctor_line sysfs ok "${GPU_REVAMPED_SYS}/class/drm, reads AMD and Intel load, temperature, clock and memory"
+    return 0
+  fi
+  revamped_doctor_line sysfs warn "no ${GPU_REVAMPED_SYS}/class/drm card is present, so AMD and Intel GPUs need rocm-smi"
+}
+
+gpu_revamped_doctor_macos() {
+  gpu_revamped_doctor_source ioreg "reads the load and the memory" "without it the load and the memory stay empty"
+  gpu_revamped_doctor_source sysctl "reads the chip and the memory size" "without it the clock and the memory stay empty"
+  gpu_revamped_doctor_source system_profiler "reads the GPU model on an Intel Mac" "without it the clock stays empty on an Intel Mac"
+  gpu_revamped_doctor_source macmon "reads the temperature on Apple Silicon" "without it the temperature stays empty on Apple Silicon"
+  gpu_revamped_doctor_source osx-cpu-temp "reads the temperature when macmon is missing" "the temperature falls back to istats"
+  gpu_revamped_doctor_source istats "reads the temperature when the others are missing" "without it and osx-cpu-temp the temperature stays empty on an Intel Mac"
+  revamped_doctor_line power warn "macOS has no source for power, fan, encoder, decoder, throttle, P-state or top process, so those stay empty"
+}
+
+gpu_revamped_doctor_linux() {
+  gpu_revamped_doctor_source nvidia-smi "reads every figure on NVIDIA" "without it NVIDIA power, fan, encoder, decoder, throttle, P-state and top process stay empty"
+  gpu_revamped_doctor_drm
+  gpu_revamped_doctor_source rocm-smi "reads load, temperature, clock, memory, power and fan on AMD" "without it an AMD GPU shows only what sysfs holds"
+}
+
+gpu_revamped_doctor_monitor() {
+  gpu_revamped_monitor
+  gpu_revamped_doctor_monitor_program="${GPU_REVAMPED_MONITOR%% *}"
+  gpu_revamped_doctor_monitor_path=$(command -v "${gpu_revamped_doctor_monitor_program}" 2>/dev/null) || gpu_revamped_doctor_monitor_path=""
+  if [ -n "${gpu_revamped_doctor_monitor_path}" ]; then
+    revamped_doctor_line monitor ok "${gpu_revamped_doctor_monitor_path}, opens in the popup"
+    return 0
+  fi
+  revamped_doctor_line monitor warn "${gpu_revamped_doctor_monitor_program} is not installed, so the popup names it in a message"
+}
+
+gpu_revamped_doctor_popup() {
+  gpu_revamped_popup_check
+  case "${GPU_REVAMPED_POPUP_OK}" in
+  1) revamped_doctor_line popup ok "tmux ${GPU_REVAMPED_TMUX} opens the detail popup" ;;
+  *) revamped_doctor_line popup warn "the detail popup needs tmux ${GPU_REVAMPED_POPUP_SINCE} or later" ;;
+  esac
+}
+
+gpu_revamped_doctor_keys() {
+  if [ -n "${GPU_REVAMPED_SKIPPED}" ]; then
+    revamped_doctor_line keys warn "already bound and left alone: ${GPU_REVAMPED_SKIPPED}"
+    return 0
+  fi
+  revamped_doctor_line keys ok "every key it binds is free or its own"
+}
+
+gpu_revamped_doctor_settings() {
+  gpu_revamped_doctor_settings_rows=$(gpu_revamped_setting_rows) || return
+  revamped_doctor_settings "${GPU_REVAMPED_KINDS}" "${gpu_revamped_doctor_settings_rows}"
+}
+
+gpu_revamped_doctor() {
+  gpu_revamped_plan || return
+  revamped_doctor_tmux
+  gpu_revamped_doctor_popup
+  if revamped_is_macos; then
+    gpu_revamped_doctor_macos
+  else
+    gpu_revamped_doctor_linux
+  fi
+  gpu_revamped_doctor_monitor
+  gpu_revamped_doctor_settings || return
+  gpu_revamped_doctor_keys
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed tr date cat || return
+  revamped_doctor_finish || return
+  [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
+}
+
+gpu_revamped_list() {
+  gpu_revamped_plan || return
+  if [ -n "${gpu_revamped_json}" ]; then
+    gpu_revamped_json || return
+    return 0
+  fi
+  gpu_revamped_lines
+}
+
+gpu_revamped_apply_command() {
+  gpu_revamped_apply || return 1
+  gpu_revamped_apply_command_sent=$(gpu_revamped_bindings) || return
+  case "${gpu_revamped_apply_command_sent}" in
+  1) printf 'Applied. 1 key is bound.\n' ;;
+  *) printf 'Applied. %s keys are bound.\n' "${gpu_revamped_apply_command_sent}" ;;
+  esac
+}
+
+gpu_revamped_read_all() {
+  gpu_revamped_load || return
+  GPU_REVAMPED_WANT="${GPU_REVAMPED_S_published}"
+  [ "$1" != all ] || GPU_REVAMPED_WANT="${GPU_REVAMPED_METRICS}"
+  gpu_revamped_refresh || return
+  [ "${GPU_REVAMPED_STORED}" = 1 ] || gpu_revamped_bad "no tmux server is running, so the reading has nowhere to go"
+}
+
+gpu_revamped_closing() {
+  if [ -n "${GPU_REVAMPED_S_util}" ]; then
+    printf '%s. The GPU is %s%% busy.\n' "$1" "${GPU_REVAMPED_S_util}"
+    return 0
+  fi
+  printf '%s. No GPU load could be read.\n' "$1"
+}
+
+gpu_revamped_refresh_command() {
+  gpu_revamped_read_all published || return
+  gpu_revamped_closing Refreshed
+}
+
+gpu_revamped_card_row() {
+  GPU_REVAMPED_CARD="${GPU_REVAMPED_CARD}$1	${2:--}
+"
+}
+
+gpu_revamped_card_metric() {
+  gpu_revamped_output "$2" || return
+  gpu_revamped_card_row "$1" "${GPU_REVAMPED_OUT}"
+}
+
+gpu_revamped_card_rows() {
+  GPU_REVAMPED_CARD=""
+  gpu_revamped_card_row Load "${GPU_REVAMPED_S_util:+${GPU_REVAMPED_S_util}%}"
+  gpu_revamped_card_metric Temperature gpu_temp || return
+  gpu_revamped_card_metric Clock gpu_freq || return
+  gpu_revamped_card_metric Power gpu_power || return
+  gpu_revamped_card_metric "Power limit" gpu_power_pct || return
+  gpu_revamped_card_metric Fan gpu_fan || return
+  gpu_revamped_card_metric Encoder gpu_enc || return
+  gpu_revamped_card_metric Decoder gpu_dec || return
+  gpu_revamped_card_metric Throttle gpu_throttle || return
+  gpu_revamped_card_metric "P-state" gpu_pstate || return
+  gpu_revamped_card_metric "Top process" gpu_top_process || return
+  gpu_revamped_card_metric Memory gram_used || return
+  gpu_revamped_card_metric History gpu_graph
+}
+
+gpu_revamped_card() {
+  gpu_revamped_read_all all || return
+  gpu_revamped_card_rows || return
+  gpu_revamped_card_closing=$(gpu_revamped_closing Read)
+  if revamped_ui_out; then
+    printf 'Figure\tValue\n%s' "${GPU_REVAMPED_CARD}" | revamped_ui_table || return
+    revamped_ui_done "${gpu_revamped_card_closing}" || return
+    return 0
+  fi
+  printf '%s' "${GPU_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-18s %s\n", $1, $2 }' || return
+  printf '%s\n' "${gpu_revamped_card_closing}"
+}
+
+gpu_revamped_status_command() {
+  case " ${GPU_REVAMPED_METRICS} " in
+  *" ${1:-} "*) gpu_revamped_status "$1" ;;
+  *) gpu_revamped_status_refused "${1:-}" ;;
+  esac
+}
+
+gpu_revamped_status_refused() {
+  [ -n "$1" ] || gpu_revamped_usage "no placeholder given" || return
+  gpu_revamped_bad "status must be one of ${GPU_REVAMPED_METRICS}, got: $1"
+}
+
+gpu_revamped_daemon_command() {
+  gpu_revamped_daemon
+  gpu_revamped_daemon_command_ended=$?
+  [ "${gpu_revamped_daemon_command_ended}" -ne 0 ] || exec "${gpu_revamped_self}" daemon
+}
+
+gpu_revamped_start_menu() {
+  revamped_cli_require_terminal || return
+  gpu_revamped_start_menu_choice=$(revamped_cli_menu "Show the GPU now" "List the bindings" "Apply them now" "Check this machine" "Help") || exit
+  case "${gpu_revamped_start_menu_choice}" in
+  "Show the GPU now") gpu_revamped_card ;;
+  "List the bindings") gpu_revamped_list ;;
+  "Apply them now") gpu_revamped_apply_command ;;
+  "Check this machine") gpu_revamped_doctor ;;
+  *) gpu_revamped_help ;;
+  esac
+}
+
+gpu_revamped_dispatch() {
+  case "${1:-}" in
+  doctor) gpu_revamped_doctor ;;
+  version | --version | -V) gpu_revamped_show_version ;;
+  help | --help | -h) gpu_revamped_help ;;
+  list) gpu_revamped_list ;;
+  card) gpu_revamped_card ;;
+  refresh) gpu_revamped_refresh_command ;;
+  "") gpu_revamped_start_menu ;;
+  *) revamped_cli_usage_error "unknown command '$1'" ;;
+  esac
+}
+
+gpu_revamped_known() {
+  [ "$1" != --theme ] || return 0
+  gpu_revamped_known_name=$(gpu_revamped_setting_name "$1") || return
+  [ -n "${gpu_revamped_known_name}" ] || gpu_revamped_usage "unknown option '$1'"
+}
+
+gpu_revamped_set() {
+  gpu_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
+  export "GPU_REVAMPED_${gpu_revamped_set_upper}=$2"
+}
+
+gpu_revamped_option() {
+  gpu_revamped_option_name=$(gpu_revamped_setting_name "$1") || return
+  [ -n "${gpu_revamped_option_name}" ] || gpu_revamped_usage "unknown option '$1'" || return
+  gpu_revamped_set "${gpu_revamped_option_name}" "$2"
+}
+
+gpu_revamped_check_numbers() {
+  gpu_revamped_check_numbers_bad=$(env | awk -F '=' -v names="${GPU_REVAMPED_NAMES}" 'BEGIN { count = split(names, list, " "); for (i = 1; i <= count; i++) { known["GPU_REVAMPED_" toupper(list[i])] = 1 } } ($1 in known) && $1 ~ /^GPU_REVAMPED_(INTERVAL|DETAIL_INTERVAL|HISTORY_SIZE|[A-Z_]+_THRESH|[A-Z_]+_WIDTH)$/ && $1 != "GPU_REVAMPED_FIXED_WIDTH" && $1 != "GPU_REVAMPED_POPUP_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 14)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
+  [ -z "${gpu_revamped_check_numbers_bad}" ] || gpu_revamped_bad "--${gpu_revamped_check_numbers_bad%%=*} must be a whole number, got: ${gpu_revamped_check_numbers_bad#*=}"
+}
+
+gpu_revamped_check_choices() {
+  case "${GPU_REVAMPED_ICONS-ascii}" in
+  ascii | nerd) : ;;
+  *) gpu_revamped_bad "--icons must be ascii or nerd, got: ${GPU_REVAMPED_ICONS}" || return ;;
+  esac
+  case "${GPU_REVAMPED_FIXED_WIDTH-off}" in
+  on | off) : ;;
+  *) gpu_revamped_bad "--fixed-width must be on or off, got: ${GPU_REVAMPED_FIXED_WIDTH}" || return ;;
+  esac
+  case "${GPU_REVAMPED_TEMP_UNIT-C}" in
+  C | F) : ;;
+  *) gpu_revamped_bad "--temp-unit must be C or F, got: ${GPU_REVAMPED_TEMP_UNIT}" || return ;;
+  esac
+  case "${GPU_REVAMPED_RENDER-jobs}" in
+  jobs | options) return 0 ;;
+  *) gpu_revamped_bad "--render must be jobs or options, got: ${GPU_REVAMPED_RENDER}" ;;
+  esac
+}
+
+gpu_revamped_check() {
+  gpu_revamped_check_numbers || return
+  gpu_revamped_check_choices
+}
+
+gpu_revamped_main() {
+  gpu_revamped_theme="${GPU_REVAMPED_THEME:-}" gpu_revamped_json="" gpu_revamped_left=$# gpu_revamped_rest=0
+  while [ "${gpu_revamped_left}" -gt 0 ]; do
+    gpu_revamped_arg="$1"
+    shift
+    gpu_revamped_left=$((gpu_revamped_left - 1))
+    case "${gpu_revamped_rest}:${gpu_revamped_arg}" in
+    1:*) set -- "$@" "${gpu_revamped_arg}" ;;
+    0:--) gpu_revamped_rest=1 ;;
+    0:--json) gpu_revamped_json=1 ;;
+    0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${gpu_revamped_arg}" ;;
+    0:--theme=*) gpu_revamped_theme="${gpu_revamped_arg#--theme=}" ;;
+    0:--*=*) gpu_revamped_option "${gpu_revamped_arg%%=*}" "${gpu_revamped_arg#*=}" || return ;;
+    0:--*)
+      gpu_revamped_known "${gpu_revamped_arg}" || return
+      [ "${gpu_revamped_left}" -gt 0 ] || gpu_revamped_usage "option '${gpu_revamped_arg}' needs a value" || return
+      if [ "${gpu_revamped_arg}" = --theme ]; then
+        gpu_revamped_theme="$1"
+      else
+        gpu_revamped_option "${gpu_revamped_arg}" "$1" || return
+      fi
+      shift
+      gpu_revamped_left=$((gpu_revamped_left - 1))
+      ;;
+    0:-?*) gpu_revamped_usage "unknown option '${gpu_revamped_arg}'" || return ;;
+    *) set -- "$@" "${gpu_revamped_arg}" ;;
+    esac
+  done
+  gpu_revamped_check || return
+  gpu_revamped_run "${gpu_revamped_theme}" "$@"
+}
+
+gpu_revamped_run() {
+  gpu_revamped_run_theme="$1"
+  shift
+  [ -z "${gpu_revamped_json}" ] || [ "${1:-}" = list ] || gpu_revamped_usage "option '--json' works only with list" || return
+  case "${1:-}" in
+  apply) gpu_revamped_apply ;;
+  status) gpu_revamped_status_command "${2:-}" ;;
+  popup) gpu_revamped_popup ;;
+  daemon) gpu_revamped_daemon_command ;;
+  *)
+    gpu_revamped_interface || return
+    revamped_cli_start "${gpu_revamped_run_theme}" || return
+    gpu_revamped_dispatch "$@"
+    ;;
+  esac
+}
+
+gpu_revamped_main "$@"

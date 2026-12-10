@@ -1,0 +1,423 @@
+.TH GPU-REVAMPED 1 "2026-12-04" "gpu-revamped" "User Commands"
+.SH NAME
+gpu-revamped \- GPU load, temperature, clock, power and memory in the tmux status bar
+.SH SYNOPSIS
+.B gpu-revamped
+.RI [ options ]
+.I command
+.RI [ name ]
+.SH DESCRIPTION
+.B gpu-revamped
+shows how busy the GPU is in the tmux status line, with its temperature, its
+clock, its power draw and the share of its limit, the fan speed, the encoder
+and decoder load, the throttle reason, the performance state, the process
+using the most memory, a graph of the recent samples and the memory in use.
+Linux reads nvidia\-smi first, then the files under /sys/class/drm, then
+rocm\-smi. macOS reads ioreg for the load and the memory, sysctl for the chip
+and the memory size, and macmon, osx\-cpu\-temp or istats for the temperature.
+.PP
+The entry point
+.B gpu-revamped.tmux
+runs
+.B apply
+once when tmux loads the plugin, which binds the popup key in one tmux call
+and replaces the placeholders in status\-left and status\-right: #{gpu_percentage}, #{gpu_icon}, #{gpu_fg_color}, #{gpu_bg_color}, #{gpu_graph}, #{gpu_temp}, #{gpu_temp_icon}, #{gpu_temp_fg_color}, #{gpu_temp_bg_color}, #{gpu_freq}, #{gpu_power}, #{gpu_power_pct}, #{gpu_fan}, #{gpu_enc}, #{gpu_dec}, #{gpu_throttle}, #{gpu_pstate}, #{gpu_top_process}, #{gram_percentage}, #{gram_icon}, #{gram_fg_color}, #{gram_bg_color} and #{gram_used}.
+.PP
+A status call prints the stored reading at once. When the reading is older
+than the interval it starts one in the background, so the status line never
+waits. The temperature, the clock, the power, the fan, the codec load, the
+throttle reason, the performance state, the top process and the memory are
+read only for a placeholder the status line uses, at the detail interval.
+Run with no command on a terminal, the tool offers a menu.
+.PP
+Power, power percent, fan, encoder, decoder, throttle, performance state and
+top process come from NVIDIA and AMD tools on Linux and print nothing on macOS.
+.PP
+An icon or a label set to off prints nothing.
+.SH COMMANDS
+.TP
+.B apply
+Bind the popup key and replace the status placeholders now. In the options render mode it also starts the daemon.
+.TP
+.B list
+Print every tmux command apply would send, one per line, and change nothing.
+.TP
+.B status
+Print one placeholder from the stored reading: gpu_percentage, gpu_icon, gpu_fg_color, gpu_bg_color, gpu_graph, gpu_temp, gpu_temp_icon, gpu_temp_fg_color, gpu_temp_bg_color, gpu_freq, gpu_power, gpu_power_pct, gpu_fan, gpu_enc, gpu_dec, gpu_throttle, gpu_pstate, gpu_top_process, gram_percentage, gram_icon, gram_fg_color, gram_bg_color or gram_used. The status line runs it, and it starts a reading in the background when the stored one is older than the interval.
+.TP
+.B refresh
+Read the GPU now, store the reading and say how busy it is.
+.TP
+.B card
+Read everything now and print one row per figure: the load, the temperature, the clock, the power, the power limit, the fan, the encoder, the decoder, the throttle reason, the performance state, the top process, the memory and the history.
+.TP
+.B popup
+Open a GPU monitor in a tmux popup: the popup command, else nvtop, else rocm\-smi or nvidia\-smi under watch, else btop, else top. The popup key runs it. A command that is not installed is named in a message, and a tmux older than 3.2 says so.
+.TP
+.B daemon
+Read the GPU and publish every placeholder the status line uses, once per interval, until another daemon takes over or the tmux server ends. apply starts it in the options render mode.
+.TP
+.B doctor
+Print one row per dependency: tmux, the popup, each tool or file a figure comes from, the monitor the popup opens, the key it found bound, gum and the core tools.
+A settings row names any setting whose value it does not know.
+Exits 1 only when a required tool is missing.
+.TP
+.B version
+Print the version, then the tmux version.
+.TP
+.B help
+Print the help page.
+.SH OPTIONS
+.TP
+.B \-\-json
+.B list
+prints one JSON object.
+.TP
+.BI \-\-theme " name"
+Colours of the terminal interface:
+.BR kodougu ,
+.BR catppuccin\-mocha ,
+.BR catppuccin\-latte ,
+.BR dracula ,
+.BR nord ,
+.BR gruvbox ,
+.B tokyo\-night
+or
+.BR mono .
+The default is
+.BR kodougu .
+.TP
+.BI \-\- setting " value"
+Any tmux option below, named with dashes, such as
+.B \-\-interval
+or
+.BR \-\-top\-process\-label .
+It also takes the form
+.IR \-\-setting = value ,
+and outranks the environment and the tmux option. Given to
+.BR apply ,
+it rides on the popup key and on every status call.
+.SH ENVIRONMENT
+.TP
+.BI GPU_REVAMPED_ SETTING
+Any tmux option below in capitals, such as
+.BR GPU_REVAMPED_INTERVAL .
+It outranks the tmux option.
+.TP
+.B GPU_REVAMPED_THEME
+The theme when
+.B \-\-theme
+is not given.
+.TP
+.B GPU_REVAMPED_ACCENT
+A colour such as #CBA6F7 that replaces the accent of the theme.
+.TP
+.B KODOUGU_THEME
+The theme of every kodougu and tmux-revamped tool, when neither
+.B \-\-theme
+nor
+.B GPU_REVAMPED_THEME
+is set.
+.TP
+.B KODOUGU_ACCENT
+The accent of every kodougu and tmux-revamped tool, when
+.B GPU_REVAMPED_ACCENT
+is not set.
+.TP
+.B NO_COLOR
+Turns colour off in every theme.
+.SH TMUX OPTIONS
+An empty tmux option means its default. A key set to off binds nothing.
+.TP
+.B @gpu_revamped_popup_key
+The prefix key that opens the monitor popup. off binds nothing. The default is M\-g, left alone when someone else holds it.
+.TP
+.B @gpu_revamped_popup_width
+Width of the popup. The default is 80%.
+.TP
+.B @gpu_revamped_popup_height
+Height of the popup. The default is 80%.
+.TP
+.B @gpu_revamped_popup_command
+The command the popup runs, with its arguments. The default is nvtop, else rocm\-smi or nvidia\-smi under watch, else btop, else top.
+.TP
+.B @gpu_revamped_interval
+Seconds a reading stays fresh. The default is 5.
+.TP
+.B @gpu_revamped_detail_interval
+Seconds the details stay fresh. The default is 60.
+.TP
+.B @gpu_revamped_history_size
+Samples kept for the graph. The default is 20.
+.TP
+.B @gpu_revamped_render
+Jobs or options. The default is jobs.
+.TP
+.B @gpu_revamped_medium_thresh
+Percent that starts the medium load tier. The default is 30.
+.TP
+.B @gpu_revamped_high_thresh
+Percent that starts the high load tier. The default is 80.
+.TP
+.B @gpu_revamped_temp_medium_thresh
+Degrees that start the medium temperature tier. The default is 65.
+.TP
+.B @gpu_revamped_temp_high_thresh
+Degrees that start the high temperature tier. The default is 80.
+.TP
+.B @gpu_revamped_gram_medium_thresh
+Percent that starts the medium memory tier. The default is 50.
+.TP
+.B @gpu_revamped_gram_high_thresh
+Percent that starts the high memory tier. The default is 85.
+.TP
+.B @gpu_revamped_low_icon
+Icon of the low load tier. off prints nothing for an icon. The default is ▰▱▱.
+.TP
+.B @gpu_revamped_medium_icon
+Icon of the medium load tier. off prints nothing for an icon. The default is ▰▰▱.
+.TP
+.B @gpu_revamped_high_icon
+Icon of the high load tier. off prints nothing for an icon. The default is ▰▰▰.
+.TP
+.B @gpu_revamped_temp_low_icon
+Icon of the low temperature tier. off prints nothing for an icon. The default is none.
+.TP
+.B @gpu_revamped_temp_medium_icon
+Icon of the medium temperature tier. off prints nothing for an icon. The default is none.
+.TP
+.B @gpu_revamped_temp_high_icon
+Icon of the high temperature tier. off prints nothing for an icon. The default is none.
+.TP
+.B @gpu_revamped_gram_low_icon
+Icon of the low memory tier. off prints nothing for an icon. The default is ▰▱▱.
+.TP
+.B @gpu_revamped_gram_medium_icon
+Icon of the medium memory tier. off prints nothing for an icon. The default is ▰▰▱.
+.TP
+.B @gpu_revamped_gram_high_icon
+Icon of the high memory tier. off prints nothing for an icon. The default is ▰▰▰.
+.TP
+.B @gpu_revamped_low_fg_color
+Foreground style of the low load tier. The default is none.
+.TP
+.B @gpu_revamped_medium_fg_color
+Foreground style of the medium load tier. The default is none.
+.TP
+.B @gpu_revamped_high_fg_color
+Foreground style of the high load tier. The default is none.
+.TP
+.B @gpu_revamped_low_bg_color
+Background style of the low load tier. The default is none.
+.TP
+.B @gpu_revamped_medium_bg_color
+Background style of the medium load tier. The default is none.
+.TP
+.B @gpu_revamped_high_bg_color
+Background style of the high load tier. The default is none.
+.TP
+.B @gpu_revamped_temp_low_fg_color
+Foreground style of the low temperature tier. The default is none.
+.TP
+.B @gpu_revamped_temp_medium_fg_color
+Foreground style of the medium temperature tier. The default is none.
+.TP
+.B @gpu_revamped_temp_high_fg_color
+Foreground style of the high temperature tier. The default is none.
+.TP
+.B @gpu_revamped_temp_low_bg_color
+Background style of the low temperature tier. The default is none.
+.TP
+.B @gpu_revamped_temp_medium_bg_color
+Background style of the medium temperature tier. The default is none.
+.TP
+.B @gpu_revamped_temp_high_bg_color
+Background style of the high temperature tier. The default is none.
+.TP
+.B @gpu_revamped_gram_low_fg_color
+Foreground style of the low memory tier. The default is none.
+.TP
+.B @gpu_revamped_gram_medium_fg_color
+Foreground style of the medium memory tier. The default is none.
+.TP
+.B @gpu_revamped_gram_high_fg_color
+Foreground style of the high memory tier. The default is none.
+.TP
+.B @gpu_revamped_gram_low_bg_color
+Background style of the low memory tier. The default is none.
+.TP
+.B @gpu_revamped_gram_medium_bg_color
+Background style of the medium memory tier. The default is none.
+.TP
+.B @gpu_revamped_gram_high_bg_color
+Background style of the high memory tier. The default is none.
+.TP
+.B @gpu_revamped_temp_unit
+C or F. The default is C.
+.TP
+.B @gpu_revamped_percentage_format
+Printf format of the load percent. The default is %s%%.
+.TP
+.B @gpu_revamped_temp_format
+The printf format of the temperature. The default is %s, the degree sign and the unit.
+.TP
+.B @gpu_revamped_freq_format
+Printf format of the clock. The default is %sMHz.
+.TP
+.B @gpu_revamped_power_format
+Printf format of the power draw. The default is %sW.
+.TP
+.B @gpu_revamped_power_pct_format
+Printf format of the power as a share of its limit. The default is %s%%.
+.TP
+.B @gpu_revamped_fan_format
+Printf format of the fan speed. The default is %s%%.
+.TP
+.B @gpu_revamped_enc_format
+Printf format of the encoder load. The default is %s%%.
+.TP
+.B @gpu_revamped_dec_format
+Printf format of the decoder load. The default is %s%%.
+.TP
+.B @gpu_revamped_throttle_format
+Printf format of the throttle reason. The default is %s.
+.TP
+.B @gpu_revamped_pstate_format
+Printf format of the performance state. The default is %s.
+.TP
+.B @gpu_revamped_top_process_format
+Printf format of the top process. The default is %s.
+.TP
+.B @gpu_revamped_gram_format
+Printf format of the memory percent. The default is %s%%.
+.TP
+.B @gpu_revamped_gram_abs_format
+Printf format of the memory in use. The default is %s / %s.
+.TP
+.B @gpu_revamped_icons
+Ascii or nerd. The default is ascii.
+.TP
+.B @gpu_revamped_fixed_width
+Pad every figure to its natural width. The default is off.
+.TP
+.B @gpu_revamped_percentage_label
+The label printed before the load percent. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_temp_label
+The label printed before the temperature. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_freq_label
+The label printed before the clock. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_graph_label
+The label printed before the graph. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_power_label
+The label printed before the power draw. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_power_pct_label
+The label printed before the power as a share of its limit. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_fan_label
+The label printed before the fan speed. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_enc_label
+The label printed before the encoder load. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_dec_label
+The label printed before the decoder load. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_throttle_label
+The label printed before the throttle reason. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_pstate_label
+The label printed before the performance state. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_top_process_label
+The label printed before the top process. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_gram_percentage_label
+The label printed before the memory percent. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_gram_used_label
+The label printed before the memory in use. off prints none, and an empty option keeps the Nerd Font glyph of the nerd icon set. The default is none.
+.TP
+.B @gpu_revamped_percentage_width
+Characters the load percent is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_temp_width
+Characters the temperature is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_freq_width
+Characters the clock is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_graph_width
+Characters the graph is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_power_width
+Characters the power draw is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_power_pct_width
+Characters the power as a share of its limit is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_fan_width
+Characters the fan speed is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_enc_width
+Characters the encoder load is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_dec_width
+Characters the decoder load is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_throttle_width
+Characters the throttle reason is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_pstate_width
+Characters the performance state is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_top_process_width
+Characters the top process is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_gram_percentage_width
+Characters the memory percent is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @gpu_revamped_gram_used_width
+Characters the memory in use is padded to on the left. A longer value is never cut. The default is none.
+.TP
+.B @revamped_theme
+The theme of every tmux-revamped tool, when nothing else sets one. The default
+is
+.BR kodougu .
+.PP
+The stored reading lives in
+.BR @gpu_revamped_util ,
+.BR _temp ,
+.BR _freq ,
+.BR _gram ,
+.BR _gram_used ,
+.BR _gram_total ,
+.BR _power ,
+.BR _power_pct ,
+.BR _fan ,
+.BR _enc ,
+.BR _dec ,
+.BR _throttle ,
+.BR _pstate ,
+.BR _top_process
+and
+.BR _util_history ,
+with the time of each reading in options that end in _ts. apply records the
+placeholders the status line uses in
+.BR @gpu_revamped_published ,
+the daemon writes each one to
+.BI @gpu_revamped_out_ name
+and keeps its process id in
+.BR @gpu_revamped_ticker_pid .
+.SH EXIT STATUS
+0 on success, 1 on any failure.
+.SH SEE ALSO
+.BR tmux (1),
+.BR nvidia\-smi (1),
+.BR ioreg (8),
+.BR sysctl (8),
+.BR gum (1)
