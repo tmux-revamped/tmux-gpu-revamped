@@ -80,6 +80,8 @@ steady() {
   local flow=doctor
   harness_hide ioreg sysctl system_profiler macmon osx-cpu-temp istats nvidia-smi rocm-smi nvtop btop watch top
   no_proc
+  mkdir -p "${BATS_TEST_TMPDIR}/sys"
+  export REVAMPED_TEST_SYS="${BATS_TEST_TMPDIR}/sys"
 
   # Act
   transcript "${flow}" doctor
