@@ -1,5 +1,24 @@
 # Changelog
 
+# [4.0.0](https://github.com/tmux-revamped/tmux-gpu-revamped/compare/v3.0.0...v4.0.0) (2026-12-11)
+
+
+* feat!: rewrite the plugin in POSIX sh ([34bc11e](https://github.com/tmux-revamped/tmux-gpu-revamped/commit/34bc11ed8bf66ac07d8f1058a9254d09bf11eab4))
+
+
+### BREAKING CHANGES
+
+* the script moved from src/gpu.sh to bin/gpu-revamped.
+"gpu.sh start" is gone, because apply starts the background reader,
+and "gpu.sh NAME" is now "gpu-revamped status NAME". An unknown
+command is a usage error with exit 1. bash is no longer required.
+@gpu_revamped_enable_logging, which no code path read, is gone, as are
+the environment variables CACHE_PREFIX, CACHE_SYNC and the PLUGIN_LOG
+ones. A tmux option set to nothing now means its default, where it
+used to mean nothing; a label set to nothing no longer removes the
+icon set's label, so set it to off to hide an icon or a label. The
+popup key is not bound when another binding already holds M-g.
+
 # [3.0.0](https://github.com/tmux-revamped/tmux-gpu-revamped/compare/v2.0.0...v3.0.0) (2026-11-18)
 
 
