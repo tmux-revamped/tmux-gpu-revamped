@@ -15,7 +15,7 @@ GPU_REVAMPED_READERS_LOADED=1
 . "${REVAMPED_LIB}/publish.sh"
 
 gpu_revamped_probe() {
-  GPU_REVAMPED_TEXT=$("$@" 2>/dev/null | tr -d '\000') || GPU_REVAMPED_TEXT=""
+  GPU_REVAMPED_TEXT=$({ "$@" 2>/dev/null || :; } | tr -d '\000') || GPU_REVAMPED_TEXT=""
 }
 
 gpu_revamped_first() {

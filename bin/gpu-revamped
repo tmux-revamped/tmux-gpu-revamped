@@ -9,7 +9,8 @@ case "${gpu_revamped_self}" in
 esac
 gpu_revamped_lib="$(cd "${gpu_revamped_self%/*}/../lib" && pwd)" || exit 1
 
-for gpu_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(GPU_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
+gpu_revamped_env=$(env) || exit 1
+for gpu_revamped_inherited in $(printf '%s\n' "${gpu_revamped_env}" | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(GPU_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
   case "${gpu_revamped_inherited}" in
   REVAMPED_TEST_*) continue ;;
   *) unset "${gpu_revamped_inherited}" ;;
@@ -471,7 +472,8 @@ gpu_revamped_option() {
 }
 
 gpu_revamped_check_numbers() {
-  gpu_revamped_check_numbers_bad=$(env | awk -F '=' -v names="${GPU_REVAMPED_NAMES}" 'BEGIN { count = split(names, list, " "); for (i = 1; i <= count; i++) { known["GPU_REVAMPED_" toupper(list[i])] = 1 } } ($1 in known) && $1 ~ /^GPU_REVAMPED_(INTERVAL|DETAIL_INTERVAL|HISTORY_SIZE|[A-Z_]+_THRESH|[A-Z_]+_WIDTH)$/ && $1 != "GPU_REVAMPED_FIXED_WIDTH" && $1 != "GPU_REVAMPED_POPUP_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 14)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
+  gpu_revamped_check_numbers_env=$(env) || return
+  gpu_revamped_check_numbers_bad=$(printf '%s\n' "${gpu_revamped_check_numbers_env}" | awk -F '=' -v names="${GPU_REVAMPED_NAMES}" 'BEGIN { count = split(names, list, " "); for (i = 1; i <= count; i++) { known["GPU_REVAMPED_" toupper(list[i])] = 1 } } ($1 in known) && $1 ~ /^GPU_REVAMPED_(INTERVAL|DETAIL_INTERVAL|HISTORY_SIZE|[A-Z_]+_THRESH|[A-Z_]+_WIDTH)$/ && $1 != "GPU_REVAMPED_FIXED_WIDTH" && $1 != "GPU_REVAMPED_POPUP_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 14)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
   [ -z "${gpu_revamped_check_numbers_bad}" ] || gpu_revamped_bad "--${gpu_revamped_check_numbers_bad%%=*} must be a whole number, got: ${gpu_revamped_check_numbers_bad#*=}"
 }
 

@@ -185,7 +185,8 @@ gpu_revamped_job_quote() {
 }
 
 gpu_revamped_carried() {
-  gpu_revamped_carried_set=$(env | sed -n 's/^GPU_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  gpu_revamped_carried_env=$(env) || return
+  gpu_revamped_carried_set=$(printf '%s\n' "${gpu_revamped_carried_env}" | sed -n 's/^GPU_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${gpu_revamped_carried_set}" ] || return 0
   printf '%s\n' "${gpu_revamped_carried_set}" | GPU_REVAMPED_WANTED="${GPU_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["GPU_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -221,7 +222,8 @@ EOF
 }
 
 gpu_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  gpu_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || gpu_revamped_held_keys=""
+  printf '%s' "${gpu_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }
