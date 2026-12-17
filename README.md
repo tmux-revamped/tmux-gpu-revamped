@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-gpu-revamped</h1>
 
-# tmux-gpu-revamped
+<div align="center">
 
 <strong>GPU load, temperature, clock, power and memory in the tmux status bar, from NVIDIA, AMD, Intel and Apple GPUs.</strong>
 
@@ -40,7 +40,7 @@ $ gpu-revamped status gpu_percentage
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | tmux | 3.2 or later | the family floor, and the popup |
 | nvidia-smi | optional | every figure on NVIDIA GPUs on Linux |
 | rocm-smi | optional | load, temperature, clock, memory, power and fan on AMD GPUs on Linux |
@@ -50,7 +50,7 @@ $ gpu-revamped status gpu_percentage
 It runs on Linux and macOS with BSD, GNU, uutils or BusyBox tools. Each figure comes from something the OS or the vendor ships:
 
 | Figure | Linux | macOS Intel | macOS Apple Silicon |
-|:--------|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- | :-------- |
 | Load | `nvidia-smi`, then `gpu_busy_percent`, then `rocm-smi -u` | `ioreg` | `ioreg` |
 | Temperature | `nvidia-smi`, then `hwmon/temp1_input`, then `rocm-smi -t` | `osx-cpu-temp`, then `istats` | `macmon`, then `osx-cpu-temp`, then `istats` |
 | Clock | `nvidia-smi`, then `gt_cur_freq_mhz`, then `rocm-smi --showclocks` | a table by model from `system_profiler` | a table by chip generation from `sysctl` |
@@ -60,7 +60,7 @@ It runs on Linux and macOS with BSD, GNU, uutils or BusyBox tools. Each figure c
 | Encoder, decoder, throttle reason, performance state, top process | `nvidia-smi` | none | none |
 
 | Platform | Temperature helper |
-|:--------|:--------|
+| :-------- | :-------- |
 | macOS Apple Silicon | `brew install macmon`, which reads the sensors without sudo |
 | macOS Intel | `brew install osx-cpu-temp`, or `gem install iStats` |
 | Linux | none; `nvidia-smi`, the drm files and `rocm-smi` carry it |
@@ -95,13 +95,12 @@ Set `status-left` or `status-right` before the plugin loads. The plugin replaces
 ~/.tmux/plugins/tmux-gpu-revamped/bin/gpu-revamped doctor
 ```
 
-
 ## Usage
 
 The plugin shows how busy the GPU is, with its temperature, clock, power, fan, encoder and decoder load, throttle reason, performance state, the process using the most memory, a graph of the recent load and the memory in use. The status line prints a value tmux already holds, and a background reading keeps it current, so a status refresh never waits on a GPU tool.
 
 | Placeholder | Output |
-|:--------|:--------|
+| :-------- | :-------- |
 | `#{gpu_percentage}` | GPU load, for example `42%` |
 | `#{gpu_icon}` | Tier icon for the load |
 | `#{gpu_fg_color}` | Foreground style for the load tier |
@@ -155,7 +154,7 @@ With `@gpu_revamped_render` set to `options`, each placeholder reads a tmux opti
 ### Sampling
 
 | Option | Default | What it does |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_interval` | `5` | Seconds a reading stays fresh |
 | `@gpu_revamped_detail_interval` | `60` | Seconds the temperature, clock, power, fan, codec load, throttle reason, performance state and top process stay fresh |
 | `@gpu_revamped_history_size` | `20` | Samples the graph keeps |
@@ -164,7 +163,7 @@ With `@gpu_revamped_render` set to `options`, each placeholder reads a tmux opti
 ### Tiers and alerts
 
 | Option | Default | What it does |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_medium_thresh` | `30` | Load percent where the medium tier starts |
 | `@gpu_revamped_high_thresh` | `80` | Load percent where the high tier starts |
 | `@gpu_revamped_temp_medium_thresh` | `65` | Degrees where the medium temperature tier starts |
@@ -202,7 +201,7 @@ With `@gpu_revamped_render` set to `options`, each placeholder reads a tmux opti
 ### Formats and labels
 
 | Option | Default | What it does |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_temp_unit` | `C` | `C` or `F` |
 | `@gpu_revamped_percentage_format` | `%s%%` | printf format of the load percent |
 | `@gpu_revamped_temp_format` | none | printf format of the temperature, default `%s` and the degree sign and the unit |
@@ -251,7 +250,7 @@ With `@gpu_revamped_render` set to `options`, each placeholder reads a tmux opti
 ### Popup
 
 | Option | Default | What it does |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_popup_key` | `M-g` | The prefix key of the popup, `off` binds none |
 | `@gpu_revamped_popup_width` | `80%` | Width of the popup |
 | `@gpu_revamped_popup_height` | `80%` | Height of the popup |
@@ -264,7 +263,7 @@ The stored reading lives in `@gpu_revamped_util`, `_temp`, `_freq`, `_gram`, `_g
 ## Key bindings
 
 | Key | Action | Default |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `prefix + M-g` | Opens a GPU monitor in a popup: your command, else nvtop, else rocm-smi or nvidia-smi under watch, else btop, else top | Bound |
 
 `@gpu_revamped_popup_key` names another key, and `off` binds none. The default key is left alone when something else already holds it, and `gpu-revamped doctor` says so.
@@ -407,19 +406,19 @@ The recordings run the real plugin and tmux. Small scripts stand in for `nvidia-
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -446,7 +445,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

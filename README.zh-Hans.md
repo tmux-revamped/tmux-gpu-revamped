@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-gpu-revamped</h1>
 
-# tmux-gpu-revamped
+<div align="center">
 
 <strong>在 tmux 状态栏显示 NVIDIA、AMD、Intel 和 Apple GPU 的负载、温度、频率、功耗和显存。</strong>
 
@@ -40,7 +40,7 @@ $ gpu-revamped status gpu_percentage
 ### 前提条件
 
 | 工具 | 版本 | 用途 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | tmux | 3.2 或更高 | 家族的最低版本，也用于弹窗 |
 | nvidia-smi | 可选 | Linux 上 NVIDIA GPU 的所有数值 |
 | rocm-smi | 可选 | Linux 上 AMD GPU 的负载、温度、频率、显存、功耗和风扇 |
@@ -50,7 +50,7 @@ $ gpu-revamped status gpu_percentage
 可在 Linux 和 macOS 上配合 BSD、GNU、uutils 或 BusyBox 工具运行。每个数值都来自操作系统或厂商提供的东西：
 
 | 数值 | Linux | macOS Intel | macOS Apple Silicon |
-|:--------|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- | :-------- |
 | 负载 | 依次为 `nvidia-smi`、`gpu_busy_percent`、`rocm-smi -u` | `ioreg` | `ioreg` |
 | 温度 | 依次为 `nvidia-smi`、`hwmon/temp1_input`、`rocm-smi -t` | 依次为 `osx-cpu-temp`、`istats` | 依次为 `macmon`、`osx-cpu-temp`、`istats` |
 | 频率 | 依次为 `nvidia-smi`、`gt_cur_freq_mhz`、`rocm-smi --showclocks` | `system_profiler` 的按型号查表 | `sysctl` 的按芯片代际查表 |
@@ -60,7 +60,7 @@ $ gpu-revamped status gpu_percentage
 | 编码器、解码器、降频原因、性能状态、最占显存的进程 | `nvidia-smi` | 无 | 无 |
 
 | 平台 | 温度辅助工具 |
-|:--------|:--------|
+| :-------- | :-------- |
 | macOS Apple Silicon | `brew install macmon`，无需 sudo 即可读取传感器 |
 | macOS Intel | `brew install osx-cpu-temp`，或 `gem install iStats` |
 | Linux | 不需要；`nvidia-smi`、drm 文件和 `rocm-smi` 已提供 |
@@ -95,13 +95,12 @@ run-shell ~/.tmux/plugins/tmux-gpu-revamped/gpu-revamped.tmux
 ~/.tmux/plugins/tmux-gpu-revamped/bin/gpu-revamped doctor
 ```
 
-
 ## 用法
 
 本插件显示 GPU 的忙碌程度，以及温度、频率、功耗、风扇、编码器和解码器负载、降频原因、性能状态、占用显存最多的进程、最近负载的图表和已用显存。状态栏显示 tmux 已经保存的值，后台读取负责更新它，所以状态栏刷新从不等待 GPU 工具。
 
 | 占位符 | 输出 |
-|:--------|:--------|
+| :-------- | :-------- |
 | `#{gpu_percentage}` | GPU 负载，例如 `42%` |
 | `#{gpu_icon}` | 负载档位的图标 |
 | `#{gpu_fg_color}` | 负载档位的前景样式 |
@@ -155,7 +154,7 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 ### 采样
 
 | 选项 | 默认值 | 作用 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_interval` | `5` | 读数保持新鲜的秒数 |
 | `@gpu_revamped_detail_interval` | `60` | 温度、频率、功耗、风扇、编解码器负载、降频原因、性能状态和最占显存的进程保持新鲜的秒数 |
 | `@gpu_revamped_history_size` | `20` | 图表保留的样本数 |
@@ -164,7 +163,7 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 ### 档位和警报
 
 | 选项 | 默认值 | 作用 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_medium_thresh` | `30` | 中档开始的负载百分比 |
 | `@gpu_revamped_high_thresh` | `80` | 高档开始的负载百分比 |
 | `@gpu_revamped_temp_medium_thresh` | `65` | 温度中档开始的度数 |
@@ -202,7 +201,7 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 ### 格式和标签
 
 | 选项 | 默认值 | 作用 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_temp_unit` | `C` | `C` 或 `F` |
 | `@gpu_revamped_percentage_format` | `%s%%` | printf 格式，对象是 负载百分比 |
 | `@gpu_revamped_temp_format` | 无 | printf 格式，对象是 温度，默认是 `%s`、度数符号和单位 |
@@ -251,7 +250,7 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 ### 弹窗
 
 | 选项 | 默认值 | 作用 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_popup_key` | `M-g` | 弹窗的 prefix 按键，`off` 表示不绑定 |
 | `@gpu_revamped_popup_width` | `80%` | 弹窗宽度 |
 | `@gpu_revamped_popup_height` | `80%` | 弹窗高度 |
@@ -264,7 +263,7 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 ## 按键绑定
 
 | 按键 | 动作 | 默认 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `prefix + M-g` | 在弹窗中打开 GPU 监视器：你指定的命令，否则是 nvtop，再否则是 watch 下的 rocm-smi 或 nvidia-smi，再否则是 btop，最后是 top | 已绑定 |
 
 `@gpu_revamped_popup_key` 可指定另一个按键，`off` 表示不绑定。默认按键已被其他功能占用时会保持不动，`gpu-revamped doctor` 会说明。
@@ -407,19 +406,19 @@ tmux 加载插件时，[`gpu-revamped.tmux`](gpu-revamped.tmux) 运行一次。�
 插件是 POSIX `sh`。CI 在下面每一行上运行全部测试。
 
 | Shell | 状态 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支持 |
 | `bash` 3.2 和 5.x、系统自带的 `zsh` 和 Homebrew 的 `zsh` | 支持 |
 
 | 系统 | 状态 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系统自带的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 开发
 
 | 命令 | 运行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 对每个脚本运行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零告警 |
 | `make test` | 在系统 `sh` 下运行 bats 测试 |
@@ -446,7 +445,7 @@ tmux 加载插件时，[`gpu-revamped.tmux`](gpu-revamped.tmux) 运行一次。�
 在一个成员中发现的缺陷，要在全部成员中排查之后才算修复完成。
 
 | 成员 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 编辑并保存 tmux 配置后，它会自动重新加载，无需按键，也无需命令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 状态栏显示电池状态，从不阻塞状态栏渲染 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 状态栏显示每个已连接的蓝牙设备及其电量，不阻塞渲染 |

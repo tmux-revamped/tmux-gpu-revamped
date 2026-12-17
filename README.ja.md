@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-gpu-revamped</h1>
 
-# tmux-gpu-revamped
+<div align="center">
 
 <strong>NVIDIA、AMD、Intel、Apple の GPU の負荷、温度、クロック、電力、メモリを tmux のステータスバーに表示します。</strong>
 
@@ -40,7 +40,7 @@ $ gpu-revamped status gpu_percentage
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。ポップアップにも必要です |
 | nvidia-smi | 任意 | Linux の NVIDIA GPU のすべての値 |
 | rocm-smi | 任意 | Linux の AMD GPU の負荷、温度、クロック、メモリ、電力、ファン |
@@ -50,7 +50,7 @@ $ gpu-revamped status gpu_percentage
 Linux と macOS で、BSD、GNU、uutils、BusyBox のツールとともに動きます。各値は OS やベンダーが提供するものから得ます。
 
 | 値 | Linux | macOS Intel | macOS Apple Silicon |
-|:--------|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- | :-------- |
 | 負荷 | `nvidia-smi`、`gpu_busy_percent`、`rocm-smi -u` の順 | `ioreg` | `ioreg` |
 | 温度 | `nvidia-smi`、`hwmon/temp1_input`、`rocm-smi -t` の順 | `osx-cpu-temp`、`istats` の順 | `macmon`、`osx-cpu-temp`、`istats` の順 |
 | クロック | `nvidia-smi`、`gt_cur_freq_mhz`、`rocm-smi --showclocks` の順 | `system_profiler` のモデルごとの表 | `sysctl` のチップ世代ごとの表 |
@@ -60,7 +60,7 @@ Linux と macOS で、BSD、GNU、uutils、BusyBox のツールとともに動�
 | エンコーダー、デコーダー、スロットリングの理由、パフォーマンスステート、トッププロセス | `nvidia-smi` | なし | なし |
 
 | プラットフォーム | 温度のヘルパー |
-|:--------|:--------|
+| :-------- | :-------- |
 | macOS Apple Silicon | `brew install macmon`。sudo なしでセンサーを読みます |
 | macOS Intel | `brew install osx-cpu-temp`、または `gem install iStats` |
 | Linux | 不要。`nvidia-smi`、drm のファイル、`rocm-smi` がまかないます |
@@ -95,13 +95,12 @@ run-shell ~/.tmux/plugins/tmux-gpu-revamped/gpu-revamped.tmux
 ~/.tmux/plugins/tmux-gpu-revamped/bin/gpu-revamped doctor
 ```
 
-
 ## 使い方
 
 このプラグインは、GPU の負荷を、温度、クロック、電力、ファン、エンコーダーとデコーダーの負荷、スロットリングの理由、パフォーマンスステート、メモリを最も使っているプロセス、最近の負荷のグラフ、使用中のメモリとともに表示します。ステータスラインは tmux がすでに持っている値を表示し、バックグラウンドの計測がそれを更新するため、ステータスの更新が GPU のツールを待つことはありません。
 
 | プレースホルダー | 出力 |
-|:--------|:--------|
+| :-------- | :-------- |
 | `#{gpu_percentage}` | GPU の負荷。例 `42%` |
 | `#{gpu_icon}` | 負荷の段階のアイコン |
 | `#{gpu_fg_color}` | 負荷の段階の前景スタイル |
@@ -155,7 +154,7 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 ### 計測
 
 | オプション | 既定 | 内容 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_interval` | `5` | 計測値が新しいとみなす秒数 |
 | `@gpu_revamped_detail_interval` | `60` | 温度、クロック、電力、ファン、コーデックの負荷、スロットリングの理由、パフォーマンスステート、トッププロセスが新しいとみなす秒数 |
 | `@gpu_revamped_history_size` | `20` | グラフが保持するサンプル数 |
@@ -164,7 +163,7 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 ### 段階とアラート
 
 | オプション | 既定 | 内容 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_medium_thresh` | `30` | 中の段階が始まる負荷のパーセント |
 | `@gpu_revamped_high_thresh` | `80` | 高の段階が始まる負荷のパーセント |
 | `@gpu_revamped_temp_medium_thresh` | `65` | 中の温度の段階が始まる度 |
@@ -202,7 +201,7 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 ### 書式とラベル
 
 | オプション | 既定 | 内容 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_temp_unit` | `C` | `C` または `F` |
 | `@gpu_revamped_percentage_format` | `%s%%` | printf 書式。対象は 負荷のパーセント |
 | `@gpu_revamped_temp_format` | なし | printf 書式。対象は 温度。既定は `%s`、度の記号、単位 |
@@ -251,7 +250,7 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 ### ポップアップ
 
 | オプション | 既定 | 内容 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `@gpu_revamped_popup_key` | `M-g` | ポップアップの prefix キー。`off` で割り当てなし |
 | `@gpu_revamped_popup_width` | `80%` | ポップアップの幅 |
 | `@gpu_revamped_popup_height` | `80%` | ポップアップの高さ |
@@ -264,7 +263,7 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 ## キーバインド
 
 | キー | 動作 | 既定 |
-|:--------|:--------|:--------|
+| :-------- | :-------- | :-------- |
 | `prefix + M-g` | GPU のモニターをポップアップで開きます。指定したコマンド、なければ nvtop、watch 経由の rocm-smi か nvidia-smi、btop、top の順です | 割り当て済み |
 
 `@gpu_revamped_popup_key` で別のキーを指定でき、`off` にすると割り当てません。既定のキーがすでに他で使われている場合は触れず、`gpu-revamped doctor` がそれを表示します。
@@ -407,19 +406,19 @@ Linux の負荷は `nvidia-smi`、`/sys/class/drm` のファイル、`rocm-smi` 
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -446,7 +445,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

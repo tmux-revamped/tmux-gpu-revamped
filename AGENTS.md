@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-gpu-revamped. What it is and 
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`gpu-revamped.tmux`](gpu-revamped.tmux) | The entry point TPM runs: it runs `bin/gpu-revamped apply` |
 | [`bin/gpu-revamped`](bin/gpu-revamped) | The command: `apply`, `list`, `status`, `refresh`, `card`, `popup`, `daemon`, `doctor`, `version`, `help` and the menu. `apply`, `status`, `popup` and `daemon` run without loading the interface modules |
 | [`lib/gpu.sh`](lib/gpu.sh) | Which readings a sample takes and when, storing them, the status call, the publisher's tick, the daemon and the popup |
