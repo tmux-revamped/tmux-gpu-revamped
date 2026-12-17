@@ -149,6 +149,15 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 
 `@gpu_revamped_render` を `options` にすると、各プレースホルダーは、1 つのバックグラウンドプロセスが毎回書き込む tmux のオプションを読み取るため、ステータスの更新でプロセスは起動しません。プロセスは `@gpu_revamped_ticker_pid` を確保し、別のプロセスが確保したときかサーバーが止まったときに終了し、再読み込みでプラグインが実行されると再び起動します。
 
+### ステータスの幅
+
+狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@gpu_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@gpu_revamped_compact`が挙げるものだけを表示します。どちらの一覧もプレースホルダーの完全な名前を使います。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @gpu_revamped_compact 'gpu_percentage gpu_temp_fg_color'
+```
+
 ## 設定
 
 ### 計測
@@ -159,6 +168,9 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 | `@gpu_revamped_detail_interval` | `60` | 温度、クロック、電力、ファン、コーデックの負荷、スロットリングの理由、パフォーマンスステート、トッププロセスが新しいとみなす秒数 |
 | `@gpu_revamped_history_size` | `20` | グラフが保持するサンプル数 |
 | `@gpu_revamped_render` | `jobs` | `jobs` または `options` |
+| `@gpu_revamped_medium` | `gpu_percentage gpu_icon gpu_fg_color gpu_bg_color gpu_temp gpu_temp_icon gpu_temp_fg_color gpu_temp_bg_color gram_percentage gram_icon gram_fg_color gram_bg_color` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@gpu_revamped_compact` | `gpu_percentage gpu_icon gpu_fg_color gpu_bg_color gpu_temp_fg_color gpu_temp_bg_color gram_fg_color gram_bg_color` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 
 ### 段階とアラート
 

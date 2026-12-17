@@ -149,6 +149,15 @@ The load, the temperature and the memory each have a low, a medium and a high ti
 
 With `@gpu_revamped_render` set to `options`, each placeholder reads a tmux option that one background process fills on every tick, so a status refresh starts no process. The process claims `@gpu_revamped_ticker_pid`, ends when another process holds the claim or the server stops, and starts again when a reload runs the plugin.
 
+### Status width
+
+A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@gpu_revamped_medium` names; below the lower one, only those `@gpu_revamped_compact` names. Both lists use the whole placeholder names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @gpu_revamped_compact 'gpu_percentage gpu_temp_fg_color'
+```
+
 ## Configuration
 
 ### Sampling
@@ -159,6 +168,9 @@ With `@gpu_revamped_render` set to `options`, each placeholder reads a tmux opti
 | `@gpu_revamped_detail_interval` | `60` | Seconds the temperature, clock, power, fan, codec load, throttle reason, performance state and top process stay fresh |
 | `@gpu_revamped_history_size` | `20` | Samples the graph keeps |
 | `@gpu_revamped_render` | `jobs` | `jobs` or `options` |
+| `@gpu_revamped_medium` | `gpu_percentage gpu_icon gpu_fg_color gpu_bg_color gpu_temp gpu_temp_icon gpu_temp_fg_color gpu_temp_bg_color gram_percentage gram_icon gram_fg_color gram_bg_color` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@gpu_revamped_compact` | `gpu_percentage gpu_icon gpu_fg_color gpu_bg_color gpu_temp_fg_color gpu_temp_bg_color gram_fg_color gram_bg_color` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 
 ### Tiers and alerts
 

@@ -26,6 +26,8 @@ _gpu_revamped() {
     '--detail-interval[seconds the details stay fresh]:value:' \
     '--history-size[samples kept for the graph]:value:' \
     '--render[jobs or options]:value:(jobs options)' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '--medium-thresh[percent that starts the medium load tier]:value:' \
     '--high-thresh[percent that starts the high load tier]:value:' \
     '--temp-medium-thresh[degrees that start the medium temperature tier]:value:' \

@@ -149,6 +149,15 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 
 `@gpu_revamped_render` 设为 `options` 时，每个占位符读取一个 tmux 选项，由一个后台进程在每个周期写入，所以状态栏刷新不会启动任何进程。该进程占有 `@gpu_revamped_ticker_pid`，在别的进程占有它或服务器停止时结束，重新加载运行插件时再次启动。
 
+### 状态栏宽度
+
+较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@gpu_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@gpu_revamped_compact` 列出的占位符。两个列表都使用占位符的完整名称。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @gpu_revamped_compact 'gpu_percentage gpu_temp_fg_color'
+```
+
 ## 配置
 
 ### 采样
@@ -159,6 +168,9 @@ set -g status-right '#{gpu_fg_color}#{gpu_icon} #{gpu_percentage}#[default] #{gp
 | `@gpu_revamped_detail_interval` | `60` | 温度、频率、功耗、风扇、编解码器负载、降频原因、性能状态和最占显存的进程保持新鲜的秒数 |
 | `@gpu_revamped_history_size` | `20` | 图表保留的样本数 |
 | `@gpu_revamped_render` | `jobs` | `jobs` 或 `options` |
+| `@gpu_revamped_medium` | `gpu_percentage gpu_icon gpu_fg_color gpu_bg_color gpu_temp gpu_temp_icon gpu_temp_fg_color gpu_temp_bg_color gram_percentage gram_icon gram_fg_color gram_bg_color` | 宽度在两个断点之间的客户端显示的占位符，或 `all`、`off` |
+| `@gpu_revamped_compact` | `gpu_percentage gpu_icon gpu_fg_color gpu_bg_color gpu_temp_fg_color gpu_temp_bg_color gram_fg_color gram_bg_color` | 比较小的断点更窄的客户端显示的占位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 选择完整、中等和紧凑形式的两个宽度（列数），整个家族共用；`off` 保持完整形式 |
 
 ### 档位和警报
 

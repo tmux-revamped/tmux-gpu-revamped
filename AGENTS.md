@@ -34,6 +34,7 @@ Guidance for anyone, human or agent, changing tmux-gpu-revamped. What it is and 
 
 - `apply` reads every setting and the stored reading with one `tmux display-message` call and one `env` read, reads the prefix table once, and sends the binding and the replaced status strings in one tmux call. When that call fails, it sends each command alone and `apply` exits 1.
 - In `jobs` mode each placeholder in `status-left` or `status-right` becomes `#(<tool> status <placeholder>)`, with the tool's path and every carried value quoted for a shell and every `#` and `%` doubled, since tmux reads the status line as a format and as a time format. In `options` mode it becomes `#{E:@gpu_revamped_out_<placeholder>}`, `apply` starts the daemon, and a status refresh starts no process. A render mode other than `options` means `jobs`. A string already rewritten is not written again, and the names it uses stay in `@gpu_revamped_published`, so loading twice changes nothing.
+- Each placeholder that `@gpu_revamped_medium` or `@gpu_revamped_compact` drops is wrapped, through `revamped_publish_placeholders`, in the `#{client_width}` conditional of the shared `@revamped_breakpoints`, which `apply` reads in the same `display-message` call; one every tier keeps is written bare. Both lists name placeholders by their whole names. The defaults keep the load, its icon and every colour placeholder at every width, and the temperature, its icon, the memory load and its icon at the medium one.
 - `status` makes one tmux read and one `date` call, and prints the stored reading at once. Only when the reading is older than `@gpu_revamped_interval` and none is under way does it start one in the background through the shared cache module.
 - A sample reads the load every time, and the memory when a `gram_` placeholder is in `@gpu_revamped_published` or was asked for. The temperature, the clock, the power with its share of the limit, the fan, the encoder with the decoder, the throttle reason, the performance state and the top process are read each when a placeholder uses it and its own time is older than `@gpu_revamped_detail_interval`. `card` and `refresh` read what they print. Everything is written in one tmux call.
 - The daemon is the shared ticker: it claims `@gpu_revamped_ticker_pid`, takes a sample and publishes every name in `@gpu_revamped_published` in one tmux call per tick, sleeps for the interval, and ends when another process holds the claim or the server is gone. At the ticker's tick cap it starts itself again.
@@ -65,8 +66,9 @@ Guidance for anyone, human or agent, changing tmux-gpu-revamped. What it is and 
 
 ## Gaps against FAMILY.md
 
-As of 2026-12-10:
+As of 2026-12-17:
 
+- No screen records the medium and compact forms a narrower client draws yet.
 - Power, power share, fan, encoder, decoder, throttle reason, performance state and top process work on Linux only, from `nvidia-smi` and `rocm-smi`: macOS has no source for them that the plugin reads.
 - The macOS clock is a nominal value from a table keyed on the chip or the model, not a live reading.
 - The tapes in [`screens/`](screens) are written and not recorded, so the stills and the hero GIF the README names do not exist until `make screens` runs on a Mac.

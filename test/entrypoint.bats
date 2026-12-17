@@ -27,6 +27,7 @@ everything() {
 @test "entrypoint - loading binds the popup on M-g and turns the placeholder into its job, which shows the load" {
   # Arrange
   local keys
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{gpu_percentage} #{gram_percentage} #{gpu_icon} end'
 
   # Act
@@ -39,6 +40,26 @@ everything() {
   run tmux show-option -gqv status-right
   [[ "${output}" == "#('${ROOT}/bin/gpu-revamped' status gpu_percentage) #('${ROOT}/bin/gpu-revamped' status gram_percentage) #('${ROOT}/bin/gpu-revamped' status gpu_icon) end" ]]
   wait_for host_shows "30% 25% ▰▰▱ end"
+}
+
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  tmux set-option -g status-right '[#{gpu_percentage}][#{gram_percentage}][#{gram_used}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[30%][25%][4.0G / 16G]' 150 '[30%][25%][]' 90 '[30%][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
 }
 
 @test "entrypoint - loading twice changes nothing" {
@@ -58,6 +79,7 @@ everything() {
 
 @test "entrypoint - the graph and the memory in use reach the status line" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{gpu_graph} #{gram_used} end'
 
   # Act
@@ -155,6 +177,7 @@ everything() {
     *) tmux set-option -g "@gpu_revamped_${loaded}" "${several}" ;;
     esac
   done <<<"${loaded_names}"
+  tmux set-option -g @revamped_breakpoints "${several}"
   tmux set-option -g @gpu_revamped_render options
   tmux set-option -g status-right '#{gpu_percentage} end'
 
@@ -165,7 +188,7 @@ everything() {
   run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
   [[ "${output}" == "0" ]]
   run tmux show-option -gqv status-right
-  [[ "${output}" == '#{E:@gpu_revamped_out_gpu_percentage} end' ]]
+  [[ "${output}" == '#{?#{e|>=:#{client_width},200},#{E:@gpu_revamped_out_gpu_percentage},#{?#{e|>=:#{client_width},120},,}} end' ]]
 }
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {

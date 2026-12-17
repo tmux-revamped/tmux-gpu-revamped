@@ -13,7 +13,7 @@ GPU_REVAMPED_PLAN_LOADED=1
 . "${REVAMPED_LIB}/tmux.sh"
 
 gpu_revamped_format() {
-  printf '%s\n' "${GPU_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${GPU_REVAMPED_LIVE}" '{ printf "%s#{@gpu_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@gpu_revamped_%s}", name[i] } }'
+  printf '%s\n' "${GPU_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${GPU_REVAMPED_LIVE}" '{ printf "%s#{@gpu_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@gpu_revamped_%s}", name[i] }; printf "\t#{@revamped_breakpoints}" }'
 }
 
 gpu_revamped_resolve() {
@@ -32,6 +32,7 @@ gpu_revamped_resolve() {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
+      print "breakpoints\t" given[count + extra + 1]
     }
   '
 }
@@ -261,26 +262,12 @@ gpu_revamped_plan_keys() {
 }
 
 gpu_revamped_replaced() {
-  printf '%s\n' "$1" | GPU_REVAMPED_PUT="${GPU_REVAMPED_JOB}" awk -v mode="${GPU_REVAMPED_S_render}" -v kinds="${GPU_REVAMPED_METRICS}" '
-    BEGIN {
-      command = ENVIRON["GPU_REVAMPED_PUT"]
-      count = split(kinds, kind, " ")
-    }
-    {
-      line = $0
-      for (i = 1; i <= count; i++) {
-        holder = "#{" kind[i] "}"
-        target = (mode == "options") ? "#{E:@gpu_revamped_out_" kind[i] "}" : "#(" command " status " kind[i] ")"
-        done = ""
-        while ((at = index(line, holder)) > 0) {
-          done = done substr(line, 1, at - 1) target
-          line = substr(line, at + length(holder))
-        }
-        line = done line
-      }
-      print line
-    }
-  '
+  revamped_publish_breakpoints "${GPU_REVAMPED_S_breakpoints}"
+  if [ "${GPU_REVAMPED_S_render}" = options ]; then
+    revamped_publish_placeholders "$1" '#{' "${GPU_REVAMPED_METRICS}" '#{E:@gpu_revamped_out_' '}' "${GPU_REVAMPED_S_medium}" "${GPU_REVAMPED_S_compact}"
+    return
+  fi
+  revamped_publish_placeholders "$1" '#{' "${GPU_REVAMPED_METRICS}" "#(${GPU_REVAMPED_JOB} status " ')' "${GPU_REVAMPED_S_medium}" "${GPU_REVAMPED_S_compact}"
 }
 
 gpu_revamped_used() {

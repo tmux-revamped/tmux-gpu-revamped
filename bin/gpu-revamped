@@ -83,6 +83,8 @@ sampling:
                               the fan, the codec load, the throttle reason,
                               the P-state and the top process stay fresh
   --render MODE               jobs or options
+  --medium NAMES              placeholders a medium-width client shows
+  --compact NAMES             placeholders a narrow client shows
   --history-size COUNT        samples kept for the graph
 
 tiers:
@@ -155,6 +157,20 @@ tmux options:
                                     throttle reason, the P-state and the top
                                     process stay fresh (default 60)
   @gpu_revamped_render              jobs or options (default jobs)
+  @gpu_revamped_medium              placeholders a client between the two
+                                    breakpoints shows (default gpu_percentage
+                                    gpu_icon gpu_fg_color gpu_bg_color gpu_temp
+                                    gpu_temp_icon gpu_temp_fg_color
+                                    gpu_temp_bg_color gram_percentage gram_icon
+                                    gram_fg_color gram_bg_color)
+  @gpu_revamped_compact             placeholders a client below the lower
+                                    breakpoint shows (default gpu_percentage
+                                    gpu_icon gpu_fg_color gpu_bg_color
+                                    gpu_temp_fg_color gpu_temp_bg_color
+                                    gram_fg_color gram_bg_color)
+  @revamped_breakpoints             the two widths in columns that pick the
+                                    full, medium and compact forms, shared by
+                                    the family (default 120 200)
   @gpu_revamped_history_size        samples kept for the graph (default 20)
   @gpu_revamped_medium_thresh       percent that starts the medium load tier
                                     (default 30)
@@ -230,7 +246,11 @@ notes:
   decoder, throttle, P-state and top process come from NVIDIA and AMD tools
   on Linux and print nothing elsewhere. With --render options each
   placeholder reads a tmux option that a background process fills on every
-  tick, so a status refresh starts no process.
+  tick, so a status refresh starts no process. A client narrower than the
+  higher breakpoint shows only the placeholders --medium names, and one
+  narrower than the lower breakpoint only those --compact names; all keeps
+  every one, off none, and @revamped_breakpoints off shows every
+  placeholder at any width.
 
 examples:
   gpu-revamped status gpu_percentage

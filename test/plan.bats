@@ -81,6 +81,7 @@ settled() {
 
 @test "plan - in jobs mode each placeholder becomes a status job with the path quoted" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{gpu_percentage} #{gram_icon} end'
   var status-left '[#{gpu_temp}]'
   option popup_key off
@@ -98,6 +99,7 @@ settled() {
   # Arrange
   option render options
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{gpu_percentage} #{gram_used}'
 
   # Act
@@ -106,6 +108,37 @@ settled() {
   # Assert
   [[ "${lines[0]}" == "set-option -gq status-right #{E:@gpu_revamped_out_gpu_percentage} #{E:@gpu_revamped_out_gram_used}" ]]
   [[ "${lines[1]}" == "set-option -gq @gpu_revamped_published gpu_percentage gram_used" ]]
+}
+
+@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option popup_key off
+  var status-right '#{gpu_percentage} #{gpu_temp} #{gpu_graph}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status gpu_percentage) #{?#{e|>=:#{client_width},200},#(${tool} status gpu_temp),#{?#{e|>=:#{client_width},120},#(${tool} status gpu_temp),}} #{?#{e|>=:#{client_width},200},#(${tool} status gpu_graph),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[1]}" == "set-option -gq @gpu_revamped_published gpu_percentage gpu_graph gpu_temp" ]]
+}
+
+@test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
+  # Arrange
+  option popup_key off
+  option render options
+  option medium all
+  option compact gpu_graph
+  var @revamped_breakpoints '80 100'
+  var status-right '#{gpu_percentage}#{gpu_graph}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@gpu_revamped_out_gpu_percentage},#{?#{e|>=:#{client_width},80},#{E:@gpu_revamped_out_gpu_percentage},}}#{E:@gpu_revamped_out_gpu_graph}" ]]
 }
 
 @test "plan - a render value other than options means jobs" {
