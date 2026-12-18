@@ -4,14 +4,16 @@ gpu-revamped - load, temperature, clock, power and memory in the status bar
 usage:
   gpu-revamped apply          bind the key and fill the placeholders
   gpu-revamped list           print what apply would send to tmux
-  gpu-revamped status NAME    print one placeholder: gpu_percentage, gpu_icon,
-                              gpu_fg_color, gpu_bg_color, gpu_graph, gpu_temp,
-                              gpu_temp_icon, gpu_temp_fg_color,
-                              gpu_temp_bg_color, gpu_freq, gpu_power,
-                              gpu_power_pct, gpu_fan, gpu_enc, gpu_dec,
-                              gpu_throttle, gpu_pstate, gpu_top_process,
-                              gram_percentage, gram_icon, gram_fg_color,
-                              gram_bg_color or gram_used
+  gpu-revamped status NAME [FORM]
+                              print one placeholder, in its medium or
+                              compact FORM when one is given: gpu_percentage,
+                              gpu_icon, gpu_fg_color, gpu_bg_color,
+                              gpu_graph, gpu_temp, gpu_temp_icon,
+                              gpu_temp_fg_color, gpu_temp_bg_color, gpu_freq,
+                              gpu_power, gpu_power_pct, gpu_fan, gpu_enc,
+                              gpu_dec, gpu_throttle, gpu_pstate,
+                              gpu_top_process, gram_percentage, gram_icon,
+                              gram_fg_color, gram_bg_color or gram_used
   gpu-revamped refresh        read the GPU now for the status line
   gpu-revamped card           print every figure as a table
   gpu-revamped popup          open a GPU monitor in a tmux popup

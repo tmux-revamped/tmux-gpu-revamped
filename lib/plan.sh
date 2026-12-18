@@ -264,10 +264,10 @@ gpu_revamped_plan_keys() {
 gpu_revamped_replaced() {
   revamped_publish_breakpoints "${GPU_REVAMPED_S_breakpoints}"
   if [ "${GPU_REVAMPED_S_render}" = options ]; then
-    revamped_publish_placeholders "$1" '#{' "${GPU_REVAMPED_METRICS}" '#{E:@gpu_revamped_out_' '}' "${GPU_REVAMPED_S_medium}" "${GPU_REVAMPED_S_compact}"
+    revamped_publish_placeholders "$1" '#{' "${GPU_REVAMPED_METRICS}" '#{E:@gpu_revamped_out_' '}' "${GPU_REVAMPED_S_medium}" "${GPU_REVAMPED_S_compact}" "${GPU_REVAMPED_SHORT}" '_'
     return
   fi
-  revamped_publish_placeholders "$1" '#{' "${GPU_REVAMPED_METRICS}" "#(${GPU_REVAMPED_JOB} status " ')' "${GPU_REVAMPED_S_medium}" "${GPU_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{' "${GPU_REVAMPED_METRICS}" "#(${GPU_REVAMPED_JOB} status " ')' "${GPU_REVAMPED_S_medium}" "${GPU_REVAMPED_S_compact}" "${GPU_REVAMPED_SHORT}" ' '
 }
 
 gpu_revamped_used() {

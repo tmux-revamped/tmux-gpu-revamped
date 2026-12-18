@@ -197,6 +197,10 @@ gpu_revamped_locked() {
 }
 
 gpu_revamped_status() {
+  case "${2:-}" in
+  medium | compact) GPU_REVAMPED_FORM="$2" ;;
+  *) GPU_REVAMPED_FORM=full ;;
+  esac
   gpu_revamped_load || return
   gpu_revamped_now
   gpu_revamped_limit
@@ -205,6 +209,21 @@ gpu_revamped_status() {
     revamped_cache_refresh_if_stale util "${GPU_REVAMPED_LIMIT}" gpu_revamped_refresh || :
   fi
   gpu_revamped_show "$1"
+}
+
+gpu_revamped_publish_forms() {
+  GPU_REVAMPED_FORM=full
+  gpu_revamped_output "$1"
+  revamped_publish_add "@gpu_revamped_out_$1" "${GPU_REVAMPED_OUT}"
+  case " ${GPU_REVAMPED_SHORT} " in
+  *" $1 "*) : ;;
+  *) return 0 ;;
+  esac
+  for GPU_REVAMPED_FORM in medium compact; do
+    gpu_revamped_output "$1"
+    revamped_publish_add "@gpu_revamped_out_$1_${GPU_REVAMPED_FORM}" "${GPU_REVAMPED_OUT}"
+  done
+  GPU_REVAMPED_FORM=full
 }
 
 gpu_revamped_publish() {
@@ -217,8 +236,7 @@ gpu_revamped_publish() {
     gpu_revamped_publish_rest="${gpu_revamped_publish_rest#"${gpu_revamped_publish_metric}"}"
     gpu_revamped_publish_rest="${gpu_revamped_publish_rest# }"
     [ -n "${gpu_revamped_publish_metric}" ] || continue
-    gpu_revamped_output "${gpu_revamped_publish_metric}"
-    revamped_publish_add "@gpu_revamped_out_${gpu_revamped_publish_metric}" "${GPU_REVAMPED_OUT}"
+    gpu_revamped_publish_forms "${gpu_revamped_publish_metric}"
   done
   revamped_publish_commit || :
 }

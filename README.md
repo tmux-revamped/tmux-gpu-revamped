@@ -151,7 +151,7 @@ With `@gpu_revamped_render` set to `options`, each placeholder reads a tmux opti
 
 ### Status width
 
-A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@gpu_revamped_medium` names; below the lower one, only those `@gpu_revamped_compact` names. Both lists use the whole placeholder names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+A narrower client first draws shorter forms and then hides placeholders, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. In the medium form a placeholder drops its label and padding; in the compact form a temperature also drops its unit letter, as in `62°`, a clock its `Hz`, as in `1200M`, the power its decimals, as in `45W`, the memory used its total, as in `4.0G`, the graph to its last five readings, a process name to 8 characters and the throttle reason to 4. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@gpu_revamped_medium` names; below the lower one, only those `@gpu_revamped_compact` names. Both lists use the whole placeholder names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

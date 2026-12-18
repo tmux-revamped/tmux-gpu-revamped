@@ -110,7 +110,7 @@ settled() {
   [[ "${lines[1]}" == "set-option -gq @gpu_revamped_published gpu_percentage gram_used" ]]
 }
 
-@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+@test "plan - a placeholder with short forms points each tier at its own form, and a tier that drops it draws nothing" {
   # Arrange
   local tool
   tool=$(tool_path)
@@ -121,7 +121,7 @@ settled() {
   planned
 
   # Assert
-  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status gpu_percentage) #{?#{e|>=:#{client_width},200},#(${tool} status gpu_temp),#{?#{e|>=:#{client_width},120},#(${tool} status gpu_temp),}} #{?#{e|>=:#{client_width},200},#(${tool} status gpu_graph),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#(${tool} status gpu_percentage),#{?#{e|>=:#{client_width},120},#(${tool} status gpu_percentage medium),#(${tool} status gpu_percentage compact)}} #{?#{e|>=:#{client_width},200},#(${tool} status gpu_temp),#{?#{e|>=:#{client_width},120},#(${tool} status gpu_temp medium),}} #{?#{e|>=:#{client_width},200},#(${tool} status gpu_graph),#{?#{e|>=:#{client_width},120},,}}" ]]
   [[ "${lines[1]}" == "set-option -gq @gpu_revamped_published gpu_percentage gpu_graph gpu_temp" ]]
 }
 
@@ -138,11 +138,12 @@ settled() {
   planned
 
   # Assert
-  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@gpu_revamped_out_gpu_percentage},#{?#{e|>=:#{client_width},80},#{E:@gpu_revamped_out_gpu_percentage},}}#{E:@gpu_revamped_out_gpu_graph}" ]]
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@gpu_revamped_out_gpu_percentage},#{?#{e|>=:#{client_width},80},#{E:@gpu_revamped_out_gpu_percentage_medium},}}#{?#{e|>=:#{client_width},100},#{E:@gpu_revamped_out_gpu_graph},#{?#{e|>=:#{client_width},80},#{E:@gpu_revamped_out_gpu_graph_medium},#{E:@gpu_revamped_out_gpu_graph_compact}}}" ]]
 }
 
 @test "plan - a render value other than options means jobs" {
   # Arrange
+  var @revamped_breakpoints off
   option render nonsense
   option popup_key off
   var status-right '#{gpu_percentage}'
@@ -193,6 +194,7 @@ settled() {
 
 @test "plan - a setting from the command line or the environment rides on the key and on every job" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{gpu_percentage}'
 
   # Act
@@ -205,6 +207,7 @@ settled() {
 
 @test "plan - a percent sign and a hash in a carried value are doubled for the job" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{gpu_percentage}'
   option popup_key off
 
@@ -217,6 +220,7 @@ settled() {
 
 @test "plan - apply sends everything in one tmux call and clears a daemon's claim in jobs mode" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{gpu_percentage}'
 
   # Act
@@ -232,6 +236,7 @@ settled() {
 
 @test "plan - when tmux refuses the batch each command is sent alone, and the bad one fails the run" {
   # Arrange
+  var @revamped_breakpoints off
   local tool
   tool=$(tool_path)
   option popup_key F99
@@ -281,6 +286,23 @@ settled() {
   [[ "${status}" -eq 0 ]]
   holds out_gpu_fan "33%%"
   holds ticker_pid someone-else
+}
+
+@test "plan - the daemon publishes the medium and compact forms beside the full one" {
+  # Arrange
+  nvidia_host
+  option published "gpu_temp"
+  option temp_label 'T'
+  other_owner
+
+  # Act
+  tool daemon
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  holds out_gpu_temp "T 62°C"
+  holds out_gpu_temp_medium "62°C"
+  holds out_gpu_temp_compact "62°"
 }
 
 @test "plan - the daemon publishes a figure that is empty as an empty option" {

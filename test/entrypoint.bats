@@ -62,6 +62,21 @@ host_walk() {
   [[ "${output}" == "250|150|90|" ]]
 }
 
+@test "entrypoint - a client draws the label at full width, drops it in the shorter forms and shortens the memory at compact width" {
+  # Arrange
+  tmux set-option -g @gpu_revamped_percentage_label G
+  tmux set-option -g @gpu_revamped_medium 'gpu_percentage gram_used'
+  tmux set-option -g @gpu_revamped_compact 'gram_used'
+  tmux set-option -g status-right '[#{gpu_percentage}][#{gram_used}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[G 30%][4.0G / 16G]' 150 '[30%][4.0G / 16G]' 90 '[][4.0G]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
 @test "entrypoint - loading twice changes nothing" {
   # Arrange
   local before after
@@ -91,6 +106,7 @@ host_walk() {
 
 @test "entrypoint - in the nerd set a label set to nothing on a real server means the default, so every metric keeps its glyph" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @gpu_revamped_icons nerd
   tmux set-option -g @gpu_revamped_gram_percentage_label ''
   tmux set-option -g status-right '#{gpu_percentage} #{gram_percentage} end'
@@ -104,6 +120,7 @@ host_walk() {
 
 @test "entrypoint - a format given in the environment reaches the status job with its percent signs whole" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-environment -g GPU_REVAMPED_PERCENTAGE_FORMAT 'gpu %s%%'
   tmux set-option -g status-right '#{gpu_percentage} end'
 
@@ -116,6 +133,7 @@ host_walk() {
 
 @test "entrypoint - a checkout whose path holds a space, a quote, a hash and a percent sign loads, shows the load and takes its key" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   local copy="${BATS_TEST_TMPDIR}/it's #1 50% plug in"
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/gpu-revamped.tmux" "${copy}/"
@@ -193,6 +211,7 @@ host_walk() {
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @gpu_revamped_render options
   tmux set-option -g status-right $'a\n#{gpu_percentage} \\n\nb'
 

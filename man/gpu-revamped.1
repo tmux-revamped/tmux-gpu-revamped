@@ -43,7 +43,7 @@ Bind the popup key and replace the status placeholders now. In the options rende
 Print every tmux command apply would send, one per line, and change nothing.
 .TP
 .B status
-Print one placeholder from the stored reading: gpu_percentage, gpu_icon, gpu_fg_color, gpu_bg_color, gpu_graph, gpu_temp, gpu_temp_icon, gpu_temp_fg_color, gpu_temp_bg_color, gpu_freq, gpu_power, gpu_power_pct, gpu_fan, gpu_enc, gpu_dec, gpu_throttle, gpu_pstate, gpu_top_process, gram_percentage, gram_icon, gram_fg_color, gram_bg_color or gram_used. The status line runs it, and it starts a reading in the background when the stored one is older than the interval.
+Print one placeholder from the stored reading: gpu_percentage, gpu_icon, gpu_fg_color, gpu_bg_color, gpu_graph, gpu_temp, gpu_temp_icon, gpu_temp_fg_color, gpu_temp_bg_color, gpu_freq, gpu_power, gpu_power_pct, gpu_fan, gpu_enc, gpu_dec, gpu_throttle, gpu_pstate, gpu_top_process, gram_percentage, gram_icon, gram_fg_color, gram_bg_color or gram_used. The status line runs it, and it starts a reading in the background when the stored one is older than the interval. A second argument, medium or compact, prints the placeholder's shorter form: medium drops the label and the padding, and compact also cuts a temperature to its figure and degree sign, a clock to its figure and the first letter of its unit, the power to whole watts, the memory used to its used figure, the graph to its last five readings, a process name to 8 characters and the throttle reason to 4; any other second argument prints the full form.
 .TP
 .B refresh
 Read the GPU now, store the reading and say how busy it is.

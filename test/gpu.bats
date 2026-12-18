@@ -313,6 +313,112 @@ stored() {
   [[ "${output}" == "▁█▁▄█▁█" ]]
 }
 
+@test "gpu - the medium form prints the value with no label and no padding" {
+  # Arrange
+  stored
+  option percentage_label 'gpu:'
+  option fixed_width on
+
+  # Act
+  status_of 'gpu_percentage medium'
+
+  # Assert
+  [[ "${output}" == "45%" ]]
+}
+
+@test "gpu - the compact form cuts a temperature to its figure and degree sign" {
+  # Arrange
+  stored
+  option temp_label 'T:'
+
+  # Act
+  status_of 'gpu_temp compact'
+
+  # Assert
+  [[ "${output}" == "62°" ]]
+}
+
+@test "gpu - the compact form cuts a clock to its figure and the unit's first letter" {
+  # Arrange
+  stored
+
+  # Act
+  status_of 'gpu_freq compact'
+
+  # Assert
+  [[ "${output}" == "1398M" ]]
+}
+
+@test "gpu - the compact form cuts the power to whole watts" {
+  # Arrange
+  stored
+  option power 45.2
+
+  # Act
+  status_of 'gpu_power compact'
+
+  # Assert
+  [[ "${output}" == "45W" ]]
+}
+
+@test "gpu - the compact form of the memory in use keeps only the used figure" {
+  # Arrange
+  stored
+
+  # Act
+  status_of 'gram_used compact'
+
+  # Assert
+  [[ "${output}" == "2.0G" ]]
+}
+
+@test "gpu - the compact form of the graph draws only the last five readings" {
+  # Arrange
+  stored
+  option util_history "0 10 20 30 40 50 60 70 100"
+
+  # Act
+  status_of 'gpu_graph compact'
+
+  # Assert
+  [[ "${output}" == "▃▄▅▅█" ]]
+}
+
+@test "gpu - the compact form cuts a process name to eight characters" {
+  # Arrange
+  stored
+  option top_process 'blender-long-name'
+
+  # Act
+  status_of 'gpu_top_process compact'
+
+  # Assert
+  [[ "${output}" == "blender-" ]]
+}
+
+@test "gpu - the compact form cuts the throttle reason to four characters" {
+  # Arrange
+  stored
+
+  # Act
+  status_of 'gpu_throttle compact'
+
+  # Assert
+  [[ "${output}" == "ther" ]]
+}
+
+@test "gpu - a form the status command does not know prints the full form" {
+  # Arrange
+  stored
+  option percentage_label 'gpu:'
+
+  # Act
+  status_of 'gpu_percentage wide'
+
+  # Assert
+  [[ "${output}" == "gpu: 45%" ]]
+}
+
 @test "gpu - the graph is empty without samples" {
   # Arrange
   stored

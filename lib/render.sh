@@ -258,9 +258,80 @@ gpu_revamped_label() {
   GPU_REVAMPED_LABEL=$(printf '%b' "${GPU_REVAMPED_GLYPH}")
 }
 
+gpu_revamped_clip() {
+  GPU_REVAMPED_CLIP="$1"
+  while [ "${#GPU_REVAMPED_CLIP}" -gt "$2" ]; do
+    GPU_REVAMPED_CLIP="${GPU_REVAMPED_CLIP%?}"
+  done
+}
+
+gpu_revamped_drop_first() {
+  gpu_revamped_drop_first_item="${GPU_REVAMPED_TRIM%% *}"
+  GPU_REVAMPED_TRIM="${GPU_REVAMPED_TRIM#"${gpu_revamped_drop_first_item}"}"
+  GPU_REVAMPED_TRIM="${GPU_REVAMPED_TRIM# }"
+}
+
+gpu_revamped_clip_history() {
+  GPU_REVAMPED_TRIM="${GPU_REVAMPED_S_util_history}"
+  gpu_revamped_clip_history_count=0
+  while [ -n "${GPU_REVAMPED_TRIM}" ]; do
+    gpu_revamped_drop_first
+    gpu_revamped_clip_history_count=$((gpu_revamped_clip_history_count + 1))
+  done
+  GPU_REVAMPED_TRIM="${GPU_REVAMPED_S_util_history}"
+  while [ "${gpu_revamped_clip_history_count}" -gt "${GPU_REVAMPED_COMPACT_GRAPH}" ]; do
+    gpu_revamped_drop_first
+    gpu_revamped_clip_history_count=$((gpu_revamped_clip_history_count - 1))
+  done
+  GPU_REVAMPED_S_util_history="${GPU_REVAMPED_TRIM}"
+}
+
+gpu_revamped_compact_value() {
+  gpu_revamped_compact_keep_history="${GPU_REVAMPED_S_util_history}"
+  gpu_revamped_compact_keep_process="${GPU_REVAMPED_S_top_process}"
+  gpu_revamped_compact_keep_throttle="${GPU_REVAMPED_S_throttle}"
+  gpu_revamped_clip_history
+  gpu_revamped_clip "${GPU_REVAMPED_S_top_process}" "${GPU_REVAMPED_COMPACT_PROCESS}"
+  GPU_REVAMPED_S_top_process="${GPU_REVAMPED_CLIP}"
+  gpu_revamped_clip "${GPU_REVAMPED_S_throttle}" "${GPU_REVAMPED_COMPACT_REASON}"
+  GPU_REVAMPED_S_throttle="${GPU_REVAMPED_CLIP}"
+  gpu_revamped_value "$1"
+  gpu_revamped_compact_status=$?
+  GPU_REVAMPED_S_util_history="${gpu_revamped_compact_keep_history}"
+  GPU_REVAMPED_S_top_process="${gpu_revamped_compact_keep_process}"
+  GPU_REVAMPED_S_throttle="${gpu_revamped_compact_keep_throttle}"
+  return "${gpu_revamped_compact_status}"
+}
+
+gpu_revamped_compact_unit() {
+  case "$1" in
+  gpu_temp)
+    case "${GPU_REVAMPED_OUT}" in
+    *°C | *°F) GPU_REVAMPED_OUT="${GPU_REVAMPED_OUT%?}" ;;
+    *) : ;;
+    esac
+    ;;
+  gpu_freq) GPU_REVAMPED_OUT="${GPU_REVAMPED_OUT%Hz}" ;;
+  gpu_power)
+    case "${GPU_REVAMPED_OUT}" in
+    *.*W) GPU_REVAMPED_OUT="${GPU_REVAMPED_OUT%%.*}W" ;;
+    *) : ;;
+    esac
+    ;;
+  gram_used) GPU_REVAMPED_OUT="${GPU_REVAMPED_OUT%% / *}" ;;
+  *) : ;;
+  esac
+}
+
 gpu_revamped_output() {
+  if [ "${GPU_REVAMPED_FORM}" = compact ]; then
+    gpu_revamped_compact_value "$1" || return
+    gpu_revamped_compact_unit "$1"
+    return 0
+  fi
   gpu_revamped_value "$1" || return
   [ -n "${GPU_REVAMPED_OUT}" ] || return 0
+  [ "${GPU_REVAMPED_FORM}" != medium ] || return 0
   case " ${GPU_REVAMPED_LABELLED} " in
   *" ${1#gpu_} "*) gpu_revamped_own "$1" ;;
   *) return 0 ;;

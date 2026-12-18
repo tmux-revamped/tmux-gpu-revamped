@@ -299,6 +299,7 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   # Arrange
   local job
   job=$(bin_path)
+  var @revamped_breakpoints off
   option popup_key off
   var status-right '#{gpu_percentage};'
 
