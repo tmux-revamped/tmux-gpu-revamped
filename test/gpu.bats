@@ -338,6 +338,18 @@ stored() {
   [[ "${output}" == "62°" ]]
 }
 
+@test "gpu - the compact form keeps a temperature whose format does not end in the unit" {
+  # Arrange
+  stored
+  option temp_format '%s deg'
+
+  # Act
+  status_of 'gpu_temp compact'
+
+  # Assert
+  [[ "${output}" == "62 deg" ]]
+}
+
 @test "gpu - the compact form cuts a clock to its figure and the unit's first letter" {
   # Arrange
   stored
