@@ -24,6 +24,10 @@ _gpu_revamped() {
     _gpu_revamped_reply -W "jobs options" -- "${cur}" || :
     return
     ;;
+  --notify)
+    _gpu_revamped_reply -W "0 1" -- "${cur}" || :
+    return
+    ;;
   --temp-unit)
     _gpu_revamped_reply -W "C F" -- "${cur}" || :
     return
@@ -42,7 +46,7 @@ _gpu_revamped() {
   *) ;;
   esac
 
-  _gpu_revamped_reply -W "apply list status refresh card popup daemon doctor version help --json --theme --popup-key --popup-width --popup-height --popup-command --interval --detail-interval --history-size --render --medium --compact --medium-thresh --high-thresh --temp-medium-thresh --temp-high-thresh --gram-medium-thresh --gram-high-thresh --low-icon --medium-icon --high-icon --temp-low-icon --temp-medium-icon --temp-high-icon --gram-low-icon --gram-medium-icon --gram-high-icon --low-fg-color --medium-fg-color --high-fg-color --low-bg-color --medium-bg-color --high-bg-color --temp-low-fg-color --temp-medium-fg-color --temp-high-fg-color --temp-low-bg-color --temp-medium-bg-color --temp-high-bg-color --gram-low-fg-color --gram-medium-fg-color --gram-high-fg-color --gram-low-bg-color --gram-medium-bg-color --gram-high-bg-color --temp-unit --percentage-format --temp-format --freq-format --power-format --power-pct-format --fan-format --enc-format --dec-format --throttle-format --pstate-format --top-process-format --gram-format --gram-abs-format --icons --fixed-width --percentage-label --temp-label --freq-label --graph-label --power-label --power-pct-label --fan-label --enc-label --dec-label --throttle-label --pstate-label --top-process-label --gram-percentage-label --gram-used-label --percentage-width --temp-width --freq-width --graph-width --power-width --power-pct-width --fan-width --enc-width --dec-width --throttle-width --pstate-width --top-process-width --gram-percentage-width --gram-used-width" -- "${cur}" || :
+  _gpu_revamped_reply -W "apply list status refresh card popup daemon doctor version help --json --theme --popup-key --popup-width --popup-height --popup-command --interval --detail-interval --history-size --render --medium --compact --medium-thresh --high-thresh --temp-medium-thresh --temp-high-thresh --gram-medium-thresh --gram-high-thresh --low-icon --medium-icon --high-icon --temp-low-icon --temp-medium-icon --temp-high-icon --gram-low-icon --gram-medium-icon --gram-high-icon --low-fg-color --medium-fg-color --high-fg-color --low-bg-color --medium-bg-color --high-bg-color --temp-low-fg-color --temp-medium-fg-color --temp-high-fg-color --temp-low-bg-color --temp-medium-bg-color --temp-high-bg-color --gram-low-fg-color --gram-medium-fg-color --gram-high-fg-color --gram-low-bg-color --gram-medium-bg-color --gram-high-bg-color --temp-unit --notify --percentage-format --temp-format --freq-format --power-format --power-pct-format --fan-format --enc-format --dec-format --throttle-format --pstate-format --top-process-format --gram-format --gram-abs-format --icons --fixed-width --percentage-label --temp-label --freq-label --graph-label --power-label --power-pct-label --fan-label --enc-label --dec-label --throttle-label --pstate-label --top-process-label --gram-percentage-label --gram-used-label --percentage-width --temp-width --freq-width --graph-width --power-width --power-pct-width --fan-width --enc-width --dec-width --throttle-width --pstate-width --top-process-width --gram-percentage-width --gram-used-width" -- "${cur}" || :
 }
 
 complete -F _gpu_revamped gpu-revamped

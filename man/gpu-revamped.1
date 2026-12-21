@@ -393,6 +393,9 @@ Characters the memory percent is padded to on the left. A longer value is never 
 .B @gpu_revamped_gram_used_width
 Characters the memory in use is padded to on the left. A longer value is never cut. The default is none.
 .TP
+.B @gpu_revamped_notify
+1 sends a desktop notification when the temperature reaches its high tier, once per episode and again only after it left that tier. It needs a temperature placeholder in the status line. The default is 0.
+.TP
 .B @revamped_theme
 The theme of every tmux-revamped tool, when nothing else sets one. The default
 is
@@ -412,7 +415,8 @@ The stored reading lives in
 .BR _dec ,
 .BR _throttle ,
 .BR _pstate ,
-.BR _top_process
+.BR _top_process ,
+.BR _notified
 and
 .BR _util_history ,
 with the time of each reading in options that end in _ts. apply records the

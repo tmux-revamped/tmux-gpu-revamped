@@ -259,6 +259,14 @@ set -g @gpu_revamped_compact 'gpu_percentage gpu_temp_fg_color'
 | `@gpu_revamped_gram_percentage_width` | なし | 幅。対象は メモリのパーセント |
 | `@gpu_revamped_gram_used_width` | なし | 幅。対象は 使用中のメモリ |
 
+### 通知
+
+`@gpu_revamped_notify` を `1` にすると、温度を読み取ったサンプルがそれを高の段階と判定したときに、タイトル "GPU hot" のデスクトップ通知を 1 回送り、次の通知は温度がその段階を出たあとだけです。通知にはステータスラインに `#{gpu_temp}`、`#{gpu_temp_icon}`、`#{gpu_temp_fg_color}`、`#{gpu_temp_bg_color}` のどれかが必要です。使われているプレースホルダーの分だけ温度を読み取り、その間隔は `@gpu_revamped_detail_interval` 秒だからです。高の段階が始まる度は `@gpu_revamped_temp_high_thresh` で決まります。
+
+| オプション | 既定 | 内容 |
+| :-------- | :-------- | :-------- |
+| `@gpu_revamped_notify` | `0` | `1`で温度が高の段階に入るとデスクトップ通知を送ります。1回の期間につき1回です |
+
 ### ポップアップ
 
 | オプション | 既定 | 内容 |
@@ -270,7 +278,7 @@ set -g @gpu_revamped_compact 'gpu_percentage gpu_temp_fg_color'
 
 ### 内部状態
 
-保存された計測値は `@gpu_revamped_util`、`_temp`、`_freq`、`_gram`、`_gram_used`、`_gram_total`、`_power`、`_power_pct`、`_fan`、`_enc`、`_dec`、`_throttle`、`_pstate`、`_top_process`、`_util_history` に入り、それぞれの時刻は `_ts` で終わるオプションに入ります。`apply` は `@gpu_revamped_published` を、デーモンは `@gpu_revamped_out_<placeholder>` と `@gpu_revamped_ticker_pid` を書きます。いずれも設定ではありません。
+保存された計測値は `@gpu_revamped_util`、`_temp`、`_freq`、`_gram`、`_gram_used`、`_gram_total`、`_power`、`_power_pct`、`_fan`、`_enc`、`_dec`、`_throttle`、`_pstate`、`_top_process`、`_util_history` に入り、それぞれの時刻は `_ts` で終わるオプションに入ります。`apply` は `@gpu_revamped_published` を、デーモンは `@gpu_revamped_out_<placeholder>` と `@gpu_revamped_ticker_pid` を書きます。いずれも設定ではありません。 `_notified` は、現在の高温の期間を通知済みなら 1 です。
 
 ## キーバインド
 

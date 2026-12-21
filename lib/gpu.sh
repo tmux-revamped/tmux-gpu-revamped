@@ -9,6 +9,8 @@ GPU_REVAMPED_GPU_LOADED=1
 . "${REVAMPED_LIB}/platform.sh"
 # shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
+# shellcheck source=SCRIPTDIR/../lib/notify.sh
+. "${REVAMPED_LIB}/notify.sh"
 # shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
 # shellcheck source=SCRIPTDIR/../lib/publish.sh
@@ -164,12 +166,29 @@ gpu_revamped_keep_rest() {
   fi
 }
 
+gpu_revamped_alert() {
+  [ "${GPU_REVAMPED_S_notify}" = 1 ] || return 0
+  gpu_revamped_kept temp || return 0
+  [ -n "${GPU_REVAMPED_S_temp}" ] || return 0
+  gpu_revamped_value_heat icon
+  case "${GPU_REVAMPED_TIER}:${GPU_REVAMPED_S_notified}" in
+  high:1) return 0 ;;
+  high:*)
+    gpu_revamped_store notified 1 || return
+    revamped_notify_send "GPU hot" "The GPU is at ${GPU_REVAMPED_S_temp%%.*}°C."
+    ;;
+  *:1) gpu_revamped_store notified 0 ;;
+  *) return 0 ;;
+  esac
+}
+
 gpu_revamped_sample() {
   gpu_revamped_number "${GPU_REVAMPED_S_detail_interval}" "${GPU_REVAMPED_DEFAULT_DETAIL}"
   GPU_REVAMPED_DETAIL="${GPU_REVAMPED_NUMBER}"
   GPU_REVAMPED_DUE=""
   gpu_revamped_gather || return
-  gpu_revamped_keep
+  gpu_revamped_keep || return
+  gpu_revamped_alert
 }
 
 gpu_revamped_refresh() {

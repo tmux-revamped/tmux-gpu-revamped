@@ -49,6 +49,9 @@ tiers:
   --gram-medium-thresh PERCENT
                               where the medium memory tier starts
   --gram-high-thresh PERCENT  where the high memory tier starts
+  --notify 0|1                1 sends a desktop notification when the
+                              temperature reaches its high tier, once
+                              per episode
   --TIER-icon TEXT            what #{gpu_icon} prints in the low, medium or
                               high tier
   --TIER-fg-color STYLE       what #{gpu_fg_color} prints in each tier
@@ -184,6 +187,8 @@ tmux options:
   @gpu_revamped_fixed_width         on or off (default off)
   @gpu_revamped_<metric>_label      label before one metric (default none)
   @gpu_revamped_<metric>_width      width of one metric (default none)
+  @gpu_revamped_notify              1 notifies once when the temperature
+                                    reaches its high tier (default 0)
   @revamped_theme                   the family look (default kodougu)
 
 notes:
@@ -195,7 +200,8 @@ notes:
   reading at once, and starts one background reading when it is older than
   the interval. The temperature, the clock, the power, the fan, the codec
   load, the throttle reason, the P-state, the top process and the memory
-  are read only for a placeholder the status line uses. Power, fan, encoder,
+  are read only for a placeholder the status line uses, and --notify 1
+  needs a temperature placeholder in the status line. Power, fan, encoder,
   decoder, throttle, P-state and top process come from NVIDIA and AMD tools
   on Linux and print nothing elsewhere. With --render options each
   placeholder reads a tmux option that a background process fills on every

@@ -259,6 +259,14 @@ set -g @gpu_revamped_compact 'gpu_percentage gpu_temp_fg_color'
 | `@gpu_revamped_gram_percentage_width` | 無 | 闊度，對象是 顯存百分比 |
 | `@gpu_revamped_gram_used_width` | 無 | 闊度，對象是 已用顯存 |
 
+### 通知
+
+把 `@gpu_revamped_notify` 設為 `1`，讀取了溫度的取樣發現它進入高級時，發送一次標題為 "GPU hot" 的桌面通知，下一次要等溫度離開該級之後。通知需要狀態列裏有 `#{gpu_temp}`、`#{gpu_temp_icon}`、`#{gpu_temp_fg_color}` 或 `#{gpu_temp_bg_color}`，因為只有被使用的佔位符才會令插件讀取溫度，讀取間隔是 `@gpu_revamped_detail_interval` 秒。高級從哪個度數開始由 `@gpu_revamped_temp_high_thresh` 決定。
+
+| 選項 | 預設 | 作用 |
+| :-------- | :-------- | :-------- |
+| `@gpu_revamped_notify` | `0` | `1` 在溫度進入高級時發送桌面通知，每段高溫一次 |
+
 ### 彈出視窗
 
 | 選項 | 預設值 | 作用 |
@@ -270,7 +278,7 @@ set -g @gpu_revamped_compact 'gpu_percentage gpu_temp_fg_color'
 
 ### 內部狀態
 
-已儲存的讀數位於 `@gpu_revamped_util`、`_temp`、`_freq`、`_gram`、`_gram_used`、`_gram_total`、`_power`、`_power_pct`、`_fan`、`_enc`、`_dec`、`_throttle`、`_pstate`、`_top_process` 和 `_util_history`，每項的時間在以 `_ts` 結尾的選項中。`apply` 寫入 `@gpu_revamped_published`，常駐進程寫入 `@gpu_revamped_out_<placeholder>` 和 `@gpu_revamped_ticker_pid`。它們都不是設定。
+已儲存的讀數位於 `@gpu_revamped_util`、`_temp`、`_freq`、`_gram`、`_gram_used`、`_gram_total`、`_power`、`_power_pct`、`_fan`、`_enc`、`_dec`、`_throttle`、`_pstate`、`_top_process` 和 `_util_history`，每項的時間在以 `_ts` 結尾的選項中。`apply` 寫入 `@gpu_revamped_published`，常駐進程寫入 `@gpu_revamped_out_<placeholder>` 和 `@gpu_revamped_ticker_pid`。它們都不是設定。 當前這段高溫已通知時，`_notified` 為 1。
 
 ## 按鍵綁定
 

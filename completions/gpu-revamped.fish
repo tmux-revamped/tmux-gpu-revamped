@@ -55,6 +55,7 @@ complete -c gpu-revamped -l gram-high-fg-color -x -d 'foreground style of the hi
 complete -c gpu-revamped -l gram-low-bg-color -x -d 'background style of the low memory tier'
 complete -c gpu-revamped -l gram-medium-bg-color -x -d 'background style of the medium memory tier'
 complete -c gpu-revamped -l gram-high-bg-color -x -d 'background style of the high memory tier'
+complete -c gpu-revamped -l notify -x -a '0 1' -d '1 notifies once when the temperature reaches its high tier'
 complete -c gpu-revamped -l temp-unit -x -a 'C F' -d 'C or F'
 complete -c gpu-revamped -l percentage-format -x -d 'printf format of the load percent'
 complete -c gpu-revamped -l temp-format -x -d 'printf format of the temperature'

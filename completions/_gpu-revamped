@@ -61,6 +61,7 @@ _gpu_revamped() {
     '--gram-low-bg-color[background style of the low memory tier]:value:' \
     '--gram-medium-bg-color[background style of the medium memory tier]:value:' \
     '--gram-high-bg-color[background style of the high memory tier]:value:' \
+    '--notify[1 notifies once when the temperature reaches its high tier]:value:(0 1)' \
     '--temp-unit[C or F]:value:(C F)' \
     '--percentage-format[printf format of the load percent]:value:' \
     '--temp-format[printf format of the temperature]:value:' \

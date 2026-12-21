@@ -259,6 +259,14 @@ set -g @gpu_revamped_compact 'gpu_percentage gpu_temp_fg_color'
 | `@gpu_revamped_gram_percentage_width` | none | Width of the memory percent |
 | `@gpu_revamped_gram_used_width` | none | Width of the memory in use |
 
+### Notifications
+
+`@gpu_revamped_notify` set to `1` sends one desktop notification, titled "GPU hot", when a sample that read the temperature finds it in the high tier, and the next only after it left that tier. Notifications need `#{gpu_temp}`, `#{gpu_temp_icon}`, `#{gpu_temp_fg_color}` or `#{gpu_temp_bg_color}` in the status line, because only a placeholder in use makes the plugin read the temperature, which it does every `@gpu_revamped_detail_interval` seconds. `@gpu_revamped_temp_high_thresh` sets where the high tier starts.
+
+| Option | Default | What it does |
+| :-------- | :-------- | :-------- |
+| `@gpu_revamped_notify` | `0` | `1` sends a desktop notification when the temperature reaches its high tier, once per episode |
+
 ### Popup
 
 | Option | Default | What it does |
@@ -270,7 +278,7 @@ set -g @gpu_revamped_compact 'gpu_percentage gpu_temp_fg_color'
 
 ### Internal state
 
-The stored reading lives in `@gpu_revamped_util`, `_temp`, `_freq`, `_gram`, `_gram_used`, `_gram_total`, `_power`, `_power_pct`, `_fan`, `_enc`, `_dec`, `_throttle`, `_pstate`, `_top_process` and `_util_history`, with the time of each in options that end in `_ts`. `apply` writes `@gpu_revamped_published`, and the daemon writes `@gpu_revamped_out_<placeholder>` and `@gpu_revamped_ticker_pid`. None of them is a setting.
+The stored reading lives in `@gpu_revamped_util`, `_temp`, `_freq`, `_gram`, `_gram_used`, `_gram_total`, `_power`, `_power_pct`, `_fan`, `_enc`, `_dec`, `_throttle`, `_pstate`, `_top_process` and `_util_history`, with the time of each in options that end in `_ts`. `apply` writes `@gpu_revamped_published`, and the daemon writes `@gpu_revamped_out_<placeholder>` and `@gpu_revamped_ticker_pid`. None of them is a setting. `_notified` is 1 while the current high temperature episode was notified.
 
 ## Key bindings
 

@@ -5,6 +5,7 @@ nvidia-smi         warn     without it NVIDIA power, fan, encoder, decoder, thro
 sysfs              warn     no <path> card is present, so AMD and Intel GPUs need rocm-smi
 rocm-smi           warn     without it an AMD GPU shows only what sysfs holds
 monitor            warn     top is not installed, so the popup names it in a message
+notifier           warn     no osascript or notify-send, so notifications stay in the status line
 settings           ok       every option holds a value it knows
 keys               ok       every key it binds is free or its own
 gum                ok       <path>

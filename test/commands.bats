@@ -51,6 +51,19 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   has_line "monitor            ok       ${BATS_TEST_TMPDIR}/stubs/nvtop, opens in the popup"
 }
 
+@test "commands - doctor names the notifier" {
+  # Arrange
+  linux
+  quiet notify-send ':'
+
+  # Act
+  tool doctor
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${output}" =~ notifier\ +ok\ +notify-send ]]
+}
+
 @test "commands - doctor warns when tmux is too old for the popup" {
   # Arrange
   tmux_is 3.1

@@ -9,6 +9,7 @@ osx-cpu-temp       warn     the temperature falls back to istats
 istats             warn     without it and osx-cpu-temp the temperature stays empty on an Intel Mac
 power              warn     macOS has no source for power, fan, encoder, decoder, throttle, P-state or top process, so those stay empty
 monitor            warn     top is not installed, so the popup names it in a message
+notifier           ok       osascript
 settings           ok       every option holds a value it knows
 keys               ok       every key it binds is free or its own
 gum                ok       <path>
