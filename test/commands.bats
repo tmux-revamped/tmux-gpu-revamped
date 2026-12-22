@@ -271,6 +271,18 @@ mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
   [[ "${output}" == "gpu-revamped: --temp-unit must be C or F, got: K" ]]
 }
 
+@test "commands - --notify refuses a value other than 0 or 1" {
+  # Arrange
+  local value=yes
+
+  # Act
+  tool --notify "${value}" version
+
+  # Assert
+  [[ "${status}" -eq 1 ]]
+  [[ "${output}" == "gpu-revamped: --notify must be 0 or 1, got: yes" ]]
+}
+
 @test "commands - --render refuses a mode other than jobs or options" {
   # Arrange
   local value=inline

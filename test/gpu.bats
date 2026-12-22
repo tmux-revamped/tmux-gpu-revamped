@@ -373,6 +373,18 @@ stored() {
   [[ "${output}" == "45W" ]]
 }
 
+@test "gpu - the compact form keeps a power that is already whole watts" {
+  # Arrange
+  stored
+  option power 45
+
+  # Act
+  status_of 'gpu_power compact'
+
+  # Assert
+  [[ "${output}" == "45W" ]]
+}
+
 @test "gpu - the compact form of the memory in use keeps only the used figure" {
   # Arrange
   stored
