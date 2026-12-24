@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.1.0](https://github.com/tmux-revamped/tmux-gpu-revamped/compare/v4.0.0...v4.1.0) (2026-12-24)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([48d3b4a](https://github.com/tmux-revamped/tmux-gpu-revamped/commit/48d3b4a4e179af31a3992f259ec712dd0fb26e37))
+* offer no file after a fish option's value ([357b5eb](https://github.com/tmux-revamped/tmux-gpu-revamped/commit/357b5eb841378a6688d77517b7eae17c1c5dae7d))
+
+### Features
+
+* draw shorter gpu forms on narrow clients ([2131f01](https://github.com/tmux-revamped/tmux-gpu-revamped/commit/2131f012123b0d04245103bd4103a022a2eea4ee))
+* drop detail placeholders on narrow clients ([00884a6](https://github.com/tmux-revamped/tmux-gpu-revamped/commit/00884a691393b738480a75cd7fdaef31bfa2f474))
+* notify when the gpu runs hot ([2f382a2](https://github.com/tmux-revamped/tmux-gpu-revamped/commit/2f382a278396486fc99f05556f259a58c014ac0d))
+
 ## [4.0.0](https://github.com/tmux-revamped/tmux-gpu-revamped/compare/v3.0.0...v4.0.0) (2026-12-11)
 
 * feat!: rewrite the plugin in POSIX sh ([34bc11e](https://github.com/tmux-revamped/tmux-gpu-revamped/commit/34bc11ed8bf66ac07d8f1058a9254d09bf11eab4))
